@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Rủi ro và migration · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Rủi ro và chiến lược Migration</h1>
+        <p class="dau-trang__phu">Đánh giá rủi ro vận hành/kỹ thuật, kế hoạch migration cơ sở dữ liệu và phương án rollback.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận quản trị rủi ro</h3>
+        <p>Vì dự án khởi tạo mới (greenfield), không có dữ liệu cũ phải chuyển đổi ở lần phát hành đầu tiên. Rủi ro lớn nhất nằm ở <strong>tranh chấp đồng thời khi khóa đơn</strong>, <strong>xử lý trùng webhook thanh toán</strong>, <strong>phiên bàn bị bỏ quên (treo)</strong> và <strong>mạng cục bộ mất SignalR</strong>. Các thay đổi schema về sau tuân thủ nghiêm ngặt quy trình <strong>expand → migrate → contract</strong>.</p>
+      </div>
+
+      <h2 id="ma-tran-rui-ro">1. Ma trận rủi ro kỹ thuật và nghiệp vụ</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Rủi ro</th>
+              <th>Mức độ</th>
+              <th>Biện pháp giảm thiểu trong thiết kế</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Khách vừa bấm sửa/hủy đúng lúc Pha chế bấm <em>Bắt đầu pha</em></td>
+              <td>Cao</td>
+              <td>Dùng <code>RowVersion</code> trên <code>Order</code> + transaction; trả <code>409 Conflict</code> rõ ràng và đẩy SignalR cập nhật UI ngay.</td>
+            </tr>
+            <tr>
+              <td>Cổng VietQR gửi webhook lặp lại 2 lần cho cùng 1 giao dịch</td>
+              <td>Cao</td>
+              <td>Xác thực chữ ký HMAC, kiểm tra unique index <code>(Method, ExternalTransactionId)</code> để đảm bảo idempotent, không ghi nhận tiền 2 lần.</td>
+            </tr>
+            <tr>
+              <td>Khách ở ngoài quán chụp ảnh QR bàn tĩnh để đặt đơn giả phá quầy</td>
+              <td>Trung bình</td>
+              <td>Thu ngân theo dõi sơ đồ bàn + nút <em>Hủy phiên trống / Đóng phiên lỗi</em> và Admin có chức năng <code>RotateQrCode</code> đổi mã QR bàn tức thì nếu lộ.</td>
+            </tr>
+            <tr>
+              <td>Khách rớt mạng tạm thời làm mất đồng bộ SignalR</td>
+              <td>Trung bình</td>
+              <td>Client tự kết nối lại SignalR và gọi lại <code>GET /sessions/current</code> hoặc <code>GET /kitchen/orders</code> ngay khi <code>onreconnected</code>.</td>
+            </tr>
+            <tr>
+              <td>Khách bỏ về hoặc quên thanh toán làm phiên bàn mở quá lâu</td>
+              <td>Thấp</td>
+              <td>Thu ngân có quyền hủy các đơn <code>Pending</code>/đóng phiên bất thường kèm lý do ghi Audit Log; background job dọn phiên trống không có đơn sau N giờ.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="chien-luoc-migration">2. Chiến lược Migration và Rollback</h2>
+      <ol class="buoc">
+        <li><strong>Lần đầu (InitialCreate):</strong> Sinh migration đầu tiên tạo toàn bộ bảng, index duy nhất <code>TableSessions(TableId) WHERE Status = 'Open'</code> và seed tài khoản Admin khởi tạo (đổi mật khẩu ngay lần đầu).</li>
+        <li><strong>Nâng cấp không gián đoạn (Expand → Migrate → Contract):</strong> Mọi thay đổi phá vỡ về sau (ví dụ tách bảng hoặc đổi tên cột khi mở rộng ví) phải: (1) thêm cột/bảng mới song song → (2) chạy backfill dữ liệu &amp; phát hành code đọc cả cũ/mới → (3) chỉ xóa cột cũ ở release tiếp theo sau khi đã ổn định.</li>
+        <li><strong>Kiểm tra SQL &amp; Rollback:</strong> Luôn xuất và đọc <code>dotnet ef migrations script --idempotent</code> trước khi áp dụng; không sửa file migration đã áp lên môi trường chung; luôn giữ bản backup DB trước khi nâng cấp.</li>
+      </ol>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

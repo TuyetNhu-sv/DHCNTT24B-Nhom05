@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Mockup giao diện · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+<style>
+  /* Theme Vintage Roastery tự khép kín bên trong các màn hình mockup, hỗ trợ đầy đủ Tiếng Việt */
+  .vt-palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 12px 0 20px;
+  }
+  .vt-swatch {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+    font-size: 12.5px;
+  }
+  .vt-swatch__color {
+    height: 46px;
+    border-bottom: 1px solid rgba(59, 35, 20, 0.12);
+  }
+  .vt-swatch__info {
+    padding: 8px 10px;
+    line-height: 1.4;
+  }
+  .vt-swatch__info strong {
+    display: block;
+    font-size: 13px;
+  }
+
+  /* Icon SVG nội tuyến chuẩn, không dùng ký hiệu emoji dễ lỗi font */
+  .vt-ico {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    vertical-align: -2px;
+    display: inline-block;
+  }
+  .vt-ico--sm {
+    width: 12px;
+    height: 12px;
+  }
+  .vt-ico--lg {
+    width: 18px;
+    height: 18px;
+  }
+  .vt-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Lưới trưng bày ảnh sản phẩm thật phong cách Vintage */
+  .vt-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+    margin: 14px 0 22px;
+  }
+  .vt-gallery-card {
+    background: #fbf6ee;
+    color: #362216;
+    border: 1px solid #d5be9e;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(59, 35, 20, 0.08);
+    display: flex;
+    flex-direction: column;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .vt-gallery-card__art {
+    position: relative;
+    height: 164px;
+    background: #efe3d0;
+    border-bottom: 1px solid #dfd0b8;
+    overflow: hidden;
+  }
+  .vt-gallery-card__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.95) contrast(1.03);
+  }
+  .vt-gallery-card__tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  }
+  .vt-gallery-card__body {
+    padding: 10px 12px 12px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .vt-gallery-card__title {
+    font-family: Cambria, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #3b2314;
+    margin-bottom: 3px;
+  }
+  .vt-gallery-card__meta {
+    color: #725641;
+    font-size: 11.5px;
+    margin-bottom: 8px;
+    flex: 1;
+  }
+
+  /* Bề mặt màn hình mockup phong cách Vintage Roastery */
+  .vt-app {
+    background: #fbf6ee;
+    background-image: linear-gradient(180deg, #fcf8f1 0%, #f7efe2 100%);
+    color: #362216;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid #cbb18d;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    box-shadow: inset 0 0 0 2px rgba(200, 155, 84, 0.15);
+  }
+  .vt-app *,
+  .vt-app *::before,
+  .vt-app *::after {
+    box-sizing: border-box;
+  }
+  .vt-app code {
+    font-family: Consolas, "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #efe3d0;
+    color: #5c341c;
+    border: 1px solid #d8c1a0;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+  .vt-serif {
+    font-family: Cambria, "Times New Roman", serif;
+  }
+
+  .vt-topbar {
+    background: linear-gradient(135deg, #3b2314 0%, #4e2e1b 100%);
+    color: #fbf6ee;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 2.5px solid #c89b54;
+  }
+  .vt-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: Cambria, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+    color: #fbf6ee;
+  }
+  .vt-stamp {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1px solid #c89b54;
+    border-radius: 4px;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f3d7a4;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+
+  .vt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    white-space: nowrap;
+  }
+  .vt-badge--gold { background: #c89b54; color: #2b180c; }
+  .vt-badge--sage { background: #4d6b53; color: #fbf6ee; }
+  .vt-badge--clay { background: #a84432; color: #fbf6ee; }
+  .vt-badge--amber { background: #b87d2b; color: #fffaf2; }
+  .vt-badge--cream { background: #efe3d0; color: #5c3a21; border: 1px solid #d5be9e; }
+  .vt-badge--lock { background: #e8dcc8; color: #634d3c; border: 1px dashed #b29671; }
+  .vt-badge--muted { background: #e5ded3; color: #685b50; border: 1px solid #cbc0b0; }
+
+  .vt-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: currentColor;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .vt-body {
+    padding: 10px 11px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #362216;
+  }
+  .vt-card {
+    background: #fffcf7;
+    border: 1px solid #dfd0b8;
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 9px;
+    box-shadow: 0 1px 2px rgba(59, 35, 20, 0.06);
+  }
+  .vt-card--kraft {
+    background: #f3e8d6;
+    border: 1px dashed #bfa178;
+  }
+  .vt-card--alert {
+    background: #fae9e4;
+    border: 1px solid #d89b8f;
+    border-left: 4px solid #a84432;
+  }
+  .vt-card--done {
+    background: #eef4ee;
+    border: 1px solid #b8cbb9;
+    border-left: 4px solid #4d6b53;
+  }
+  .vt-input {
+    background: #fffcf7;
+    border: 1px solid #cbb392;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 12px;
+    color: #362216;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .vt-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+  .vt-cat {
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #efe3d0;
+    color: #5c3a21;
+    border: 1px solid #d8c3a5;
+  }
+  .vt-cat--active {
+    background: #8c4a27;
+    color: #fbf6ee;
+    border-color: #753c1e;
+  }
+
+  /* Thẻ sản phẩm kèm ảnh thật */
+  .vt-prod {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px;
+    background: #fffcf7;
+    border: 1px solid #dfd0b8;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 2px rgba(59, 35, 20, 0.05);
+  }
+  .vt-prod--out {
+    opacity: 0.72;
+    background: #f5efe6;
+  }
+  .vt-prod__img {
+    width: 72px;
+    height: 72px;
+    border-radius: 9px;
+    background: #efe3d0;
+    border: 1px solid #d4bc99;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .vt-prod__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.95) contrast(1.03);
+  }
+  .vt-prod__info {
+    flex: 1;
+    min-width: 0;
+  }
+  .vt-prod__title {
+    font-family: Cambria, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #3b2314;
+    line-height: 1.3;
+  }
+  .vt-prod__desc {
+    font-size: 11px;
+    color: #725641;
+    margin: 2px 0 5px;
+  }
+  .vt-prod__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .vt-price {
+    font-weight: 700;
+    color: #8c4a27;
+    font-size: 13px;
+  }
+
+  .vt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 10px;
+    min-height: 28px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #8c4a27;
+    color: #fbf6ee;
+    border: 1px solid #753c1e;
+    line-height: 1.2;
+  }
+  .vt-btn--touch {
+    min-height: 36px;
+    padding: 7px 11px;
+  }
+  .vt-btn--sec {
+    background: #efe3d0;
+    color: #3b2314;
+    border: 1px solid #c9b08e;
+  }
+  .vt-btn--sage {
+    background: #4d6b53;
+    color: #fbf6ee;
+    border-color: #3c5641;
+  }
+  .vt-btn--clay {
+    background: #a84432;
+    color: #fbf6ee;
+    border-color: #8a3526;
+  }
+  .vt-btn--gold {
+    background: #c89b54;
+    color: #2b180c;
+    border-color: #b1843e;
+  }
+  .vt-btn--disabled {
+    background: #e5ded3;
+    color: #7c6f63;
+    border-color: #cbc0b0;
+  }
+  .vt-btn--block {
+    display: flex;
+    width: 100%;
+    padding: 8px 10px;
+  }
+
+  .vt-bottombar {
+    background: linear-gradient(135deg, #3b2314 0%, #4e2e1b 100%);
+    color: #fbf6ee;
+    padding: 8px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    border-top: 2.5px solid #c89b54;
+  }
+
+  .vt-hero-img {
+    height: 162px;
+    background: #e6d5bc;
+    border-bottom: 1.5px solid #d5be9e;
+    position: relative;
+    overflow: hidden;
+  }
+  .vt-hero-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.95) contrast(1.03);
+  }
+  .vt-hero-tag {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+  .vt-hero-tag-r {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Nút chọn Radio và Checkbox bằng CSS thuần (không phụ thuộc ký tự font) */
+  .vt-opt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid #e5d7c1;
+    margin-top: 5px;
+    background: #fbf6ee;
+    font-size: 11.5px;
+  }
+  .vt-opt-row--selected {
+    border-color: #8c4a27;
+    background: #f6e7d4;
+    font-weight: 600;
+  }
+  .vt-opt-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .vt-radio {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    border: 1.5px solid #8c6e54;
+    background: #fffcf7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .vt-radio--on {
+    border-color: #8c4a27;
+  }
+  .vt-radio--on::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #8c4a27;
+  }
+  .vt-check {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1.5px solid #8c6e54;
+    background: #fffcf7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fbf6ee;
+  }
+  .vt-check--on {
+    border-color: #8c4a27;
+    background: #8c4a27;
+  }
+  .vt-check--sage {
+    border-color: #4d6b53;
+    background: #4d6b53;
+  }
+
+  .vt-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 10px;
+  }
+  .vt-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    gap: 10px;
+  }
+  .vt-tables-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+    gap: 8px;
+  }
+  .vt-table-tile {
+    border-radius: 9px;
+    padding: 8px;
+    border: 1px solid #d8c3a5;
+    background: #fffcf7;
+    font-size: 11.5px;
+  }
+  .vt-table-tile--open {
+    background: #f7ead7;
+    border: 1.5px solid #8c4a27;
+  }
+  .vt-table-tile--alert {
+    background: #fae8e3;
+    border: 1.5px solid #a84432;
+  }
+  .vt-table-tile--stale {
+    background: #faf2dc;
+    border: 1.5px dashed #b87d2b;
+  }
+
+  .vt-receipt {
+    background: #fffdf8;
+    border: 1px solid #d4c0a4;
+    border-top: 3px dashed #9e8468;
+    border-bottom: 3px dashed #9e8468;
+    padding: 12px 13px;
+    font-family: Consolas, "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #2b1a0e;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(59, 35, 20, 0.08);
+  }
+
+  .vt-admin-shell {
+    display: grid;
+    grid-template-columns: 185px 1fr;
+    min-height: 270px;
+  }
+  .vt-admin-nav {
+    background: linear-gradient(180deg, #331e11 0%, #27160c 100%);
+    color: #efe3d0;
+    padding: 10px 8px;
+    font-size: 12px;
+    border-right: 2px solid #c89b54;
+  }
+  .vt-admin-nav__item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    margin-bottom: 3px;
+  }
+  .vt-admin-nav__item--active {
+    background: #8c4a27;
+    color: #fbf6ee;
+    font-weight: 700;
+  }
+
+  .vt-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #dfd0b8;
+    border-radius: 8px;
+    background: #fffcf7;
+    margin-bottom: 9px;
+  }
+  .vt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    color: #362216;
+  }
+  .vt-table th {
+    background: #efe3d0;
+    color: #3b2314;
+    padding: 6px 8px;
+    border-bottom: 1px solid #d5be9e;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .vt-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #efe3d0;
+    vertical-align: middle;
+  }
+  .vt-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .vt-poster {
+    background: #fbf6ee;
+    border: 2px solid #3b2314;
+    outline: 1px solid #c89b54;
+    outline-offset: -6px;
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+    color: #3b2314;
+  }
+
+  .vt-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .vt-kpi {
+    background: #fffcf7;
+    border: 1px solid #dfd0b8;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .vt-kpi__label {
+    font-size: 11px;
+    color: #725641;
+  }
+  .vt-kpi__val {
+    font-family: Cambria, "Times New Roman", serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #3b2314;
+  }
+
+  @media (max-width: 680px) {
+    .vt-admin-shell {
+      grid-template-columns: 1fr;
+    }
+    .vt-admin-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-right: none;
+      border-bottom: 2px solid #c89b54;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">&larr; Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Mockup giao diện (Phong cách Vintage Roastery)</h1>
+        <p class="dau-trang__phu">Hệ thống màn hình hoàn chỉnh cho cả 4 vai trò với bảng màu Vintage ấm áp, ảnh chụp sản phẩm thật lưu cục bộ, bộ chữ Tiếng Việt sắc nét và icon vector đồng nhất.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận thẩm mỹ &amp; Phạm vi giao diện</h3>
+        <p>CafeHub áp dụng ngôn ngữ thiết kế <strong>Vintage Roastery (Cà phê rang mộc cổ điển)</strong>: nền giấy kem ấm (<code>#FBF6EE</code>), chữ Espresso đậm (<code>#3B2314</code>) đạt chuẩn WCAG AA, điểm nhấn Caramel rang (<code>#8C4A27</code>) và Vàng đồng (<code>#C89B54</code>). Bộ chữ dùng <code>Segoe UI / system-ui</code> cho giao diện và <code>Cambria / Times New Roman</code> cho tiêu đề để hiển thị dấu Tiếng Việt đồng đều; toàn bộ icon sử dụng SVG nét đơn chuẩn thay cho ký hiệu emoji để tránh lỗi hiển thị đa nền tảng.</p>
+      </div>
+
+      <h2 id="bang-mau-vintage">1. Bảng màu &amp; Quy ước Vintage Design Tokens</h2>
+      <div class="vt-palette">
+        <div class="vt-swatch">
+          <div class="vt-swatch__color" style="background:#fbf6ee;"></div>
+          <div class="vt-swatch__info"><strong>Kem Giấy Dó (Nền chính)</strong><code>#FBF6EE</code></div>
+        </div>
+        <div class="vt-swatch">
+          <div class="vt-swatch__color" style="background:#fffcf7;"></div>
+          <div class="vt-swatch__info"><strong>Kem Ngà (Thẻ món)</strong><code>#FFFCF7</code></div>
+        </div>
+        <div class="vt-swatch">
+          <div class="vt-swatch__color" style="background:#efe3d0;"></div>
+          <div class="vt-swatch__info"><strong>Giấy Kraft (Khối phụ)</strong><code>#EFE3D0</code></div>
+        </div>
+        <div class="vt-swatch">
+          <div class="vt-swatch__color" style="background:#d5be9e;"></div>
+          <div class="vt-swatch__info"><strong>Viền Đồng Nhạt</strong><code>#D5BE9E</code></div>
+        </div>
+        <div class="vt-swatch">
+          <div class="vt-swatch__color" style="background:#3b2314;"></div>
+          <div class="vt-swatch__info"><strong>Espresso Rang (Header/Chữ)</strong><code>#3B2314</code></div>
+        </div>
+        <div class="vt-swatch">
+          <div class="vt-swatch__color" style="background:#8c4a27;"></div>
+          <div class="vt-swatch__info"><strong>Caramel Rang (CTA chính)</strong><code>#8C4A27</code></div>
+        </div>
+        <div class="vt-swatch">
+          <div class="vt-swatch__color" style="background:#c89b54;"></div>
+          <div class="vt-swatch__info"><strong>Vàng Đồng (Huy hiệu)</strong><code>#C89B54</code></div>
+        </div>
+        <div class="vt-swatch">
+          <div class="vt-swatch__color" style="background:#4d6b53;"></div>
+          <div class="vt-swatch__info"><strong>Xanh Lá Trà (Đang pha/OK)</strong><code>#4D6B53</code></div>
+        </div>
+        <div class="vt-swatch">
+          <div class="vt-swatch__color" style="background:#a84432;"></div>
+          <div class="vt-swatch__info"><strong>Đất Nung (Cảnh báo/Hủy)</strong><code>#A84432</code></div>
+        </div>
+      </div>
+
+      <h2 id="bo-anh-san-pham">2. Bộ ảnh sản phẩm thật (Lưu cục bộ trong Spec)</h2>
+      <p>Hình ảnh sản phẩm thật được lưu tại thư mục <code>images/</code> (nguồn Wikimedia Commons) để hiển thị trực tiếp ngay cả khi mở offline qua <code>file://</code>:</p>
+      <div class="vt-gallery">
+        <!-- SP 1 -->
+        <div class="vt-gallery-card">
+          <div class="vt-gallery-card__art">
+            <img class="vt-gallery-card__photo" src="images/tra-sua-o-long.jpg" alt="Trà sữa Ô Long Kem Cheese">
+            <span class="vt-badge vt-badge--gold vt-gallery-card__tag">Bán chạy</span>
+          </div>
+          <div class="vt-gallery-card__body">
+            <div class="vt-gallery-card__title">Trà sữa Ô Long Kem Cheese</div>
+            <div class="vt-gallery-card__meta">Nhóm Trà sữa · Size M/L · Topping</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="vt-price">35.000đ</strong>
+              <span class="vt-badge vt-badge--sage">Đang bán</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SP 2 -->
+        <div class="vt-gallery-card">
+          <div class="vt-gallery-card__art">
+            <img class="vt-gallery-card__photo" src="images/ca-phe-muoi.jpg" alt="Cà phê Muối Huế">
+            <span class="vt-badge vt-badge--clay vt-gallery-card__tag">Đặc sản Huế</span>
+          </div>
+          <div class="vt-gallery-card__body">
+            <div class="vt-gallery-card__title">Cà phê Muối Huế</div>
+            <div class="vt-gallery-card__meta">Nhóm Cà phê · Phin Robusta đậm</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="vt-price">39.000đ</strong>
+              <span class="vt-badge vt-badge--sage">Đang bán</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SP 3 -->
+        <div class="vt-gallery-card">
+          <div class="vt-gallery-card__art">
+            <img class="vt-gallery-card__photo" src="images/tra-dao-cam-sa.jpg" alt="Trà Đào Cam Sả">
+            <span class="vt-badge vt-badge--cream vt-gallery-card__tag">Thanh mát</span>
+          </div>
+          <div class="vt-gallery-card__body">
+            <div class="vt-gallery-card__title">Trà Đào Cam Sả</div>
+            <div class="vt-gallery-card__meta">Nhóm Trà trái cây · Đào giòn, sả tươi</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="vt-price">42.000đ</strong>
+              <span class="vt-badge vt-badge--sage">Đang bán</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SP 4 -->
+        <div class="vt-gallery-card">
+          <div class="vt-gallery-card__art">
+            <img class="vt-gallery-card__photo" src="images/bac-xiu.jpg" alt="Bạc Xỉu Đá Cổ Điển">
+            <span class="vt-badge vt-badge--cream vt-gallery-card__tag">Cổ điển</span>
+          </div>
+          <div class="vt-gallery-card__body">
+            <div class="vt-gallery-card__title">Bạc Xỉu Đá Cổ Điển</div>
+            <div class="vt-gallery-card__meta">Nhóm Cà phê · Sữa tươi béo dịu</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="vt-price">32.000đ</strong>
+              <span class="vt-badge vt-badge--sage">Đang bán</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SP 5 -->
+        <div class="vt-gallery-card">
+          <div class="vt-gallery-card__art">
+            <img class="vt-gallery-card__photo" src="images/matcha-latte.jpg" alt="Matcha Latte Kem Sữa">
+            <span class="vt-badge vt-badge--sage vt-gallery-card__tag">Uji Nhật</span>
+          </div>
+          <div class="vt-gallery-card__body">
+            <div class="vt-gallery-card__title">Matcha Latte Kem Sữa</div>
+            <div class="vt-gallery-card__meta">Nhóm Trà sữa · Bột trà Uji thơm ngậy</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="vt-price">45.000đ</strong>
+              <span class="vt-badge vt-badge--sage">Đang bán</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SP 6 -->
+        <div class="vt-gallery-card">
+          <div class="vt-gallery-card__art">
+            <img class="vt-gallery-card__photo" src="images/croissant.jpg" alt="Croissant Bơ Pháp">
+            <span class="vt-badge vt-badge--muted vt-gallery-card__tag">Tạm hết</span>
+          </div>
+          <div class="vt-gallery-card__body">
+            <div class="vt-gallery-card__title">Croissant Bơ Pháp</div>
+            <div class="vt-gallery-card__meta">Nhóm Bánh · Nướng giòn mỗi sáng</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="vt-price">34.000đ</strong>
+              <span class="vt-badge vt-badge--muted">Tạm hết</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="nhom-khach-tai-ban">3. Nhóm Khách tại bàn (Mobile QR Web App)</h2>
+      <p>Giao diện mobile-first không cần đăng nhập; tự động mở hoặc tham gia chung <code>TableSession</code> khi quét QR bàn (<code>US-01</code> &rarr; <code>US-05</code>).</p>
+      <div class="mau">
+        <!-- Màn hình 1A: Menu QR -->
+        <div class="may">
+          <div class="may__tai"><span>1A · Quét QR &amp; Thực đơn</span><span>375px</span></div>
+          <div class="vt-app">
+            <div class="vt-topbar">
+              <div class="vt-brand">
+                <svg class="vt-ico--lg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z" fill="#c89b54"/>
+                  <path d="M16 11h2.5a2.5 2.5 0 0 1 0 5H16" stroke="#fbf6ee" stroke-width="2"/>
+                  <path d="M8 3.5c0 1.5 1.5 1.5 1.5 3M12 3.5c0 1.5 1.5 1.5 1.5 3" stroke="#f3d7a4" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span>CafeHub · Bàn 05</span>
+              </div>
+              <span class="vt-badge vt-badge--gold">Phiên #4821</span>
+            </div>
+
+            <div class="vt-body">
+              <div class="vt-card vt-card--kraft" style="margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span>Tên gợi nhớ: <span class="vt-input">Minh</span></span>
+                  <span class="vt-badge vt-badge--sage"><span class="vt-dot"></span>Đang mở</span>
+                </div>
+                <div class="vt-inline" style="font-size:11px;color:#6e5039;margin-top:4px;">
+                  <svg class="vt-ico vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>2 điện thoại đang xem chung đơn Bàn 05</span>
+                </div>
+              </div>
+
+              <div style="margin-bottom:8px;">
+                <span class="vt-input" style="width:100%;">
+                  <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <span>Tìm món (Ô Long, Cà phê muối...)</span>
+                </span>
+              </div>
+
+              <div class="vt-cats">
+                <span class="vt-cat vt-cat--active">Tất cả</span>
+                <span class="vt-cat">Cà phê</span>
+                <span class="vt-cat">Trà sữa</span>
+                <span class="vt-cat">Trà trái cây</span>
+                <span class="vt-cat">Bánh</span>
+              </div>
+
+              <!-- SP 1 -->
+              <div class="vt-prod">
+                <div class="vt-prod__img">
+                  <img src="images/tra-sua-o-long.jpg" alt="Trà sữa Ô Long Kem Cheese">
+                </div>
+                <div class="vt-prod__info">
+                  <div class="vt-prod__title">Trà sữa Ô Long Kem Cheese <span class="vt-badge vt-badge--gold">Hot</span></div>
+                  <div class="vt-prod__desc">Trà rang đậm · Size M/L · +Topping</div>
+                  <div class="vt-prod__foot">
+                    <span class="vt-price">35.000đ</span>
+                    <span class="vt-btn vt-btn--touch">+ Chọn món</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SP 2 -->
+              <div class="vt-prod">
+                <div class="vt-prod__img">
+                  <img src="images/ca-phe-muoi.jpg" alt="Cà phê Muối Huế">
+                </div>
+                <div class="vt-prod__info">
+                  <div class="vt-prod__title">Cà phê Muối Huế</div>
+                  <div class="vt-prod__desc">Phin Robusta + kem muối béo mặn</div>
+                  <div class="vt-prod__foot">
+                    <span class="vt-price">39.000đ</span>
+                    <span class="vt-btn vt-btn--touch">+ Chọn món</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SP 3: Tạm hết -->
+              <div class="vt-prod vt-prod--out">
+                <div class="vt-prod__img">
+                  <img src="images/croissant.jpg" alt="Croissant Bơ Pháp">
+                </div>
+                <div class="vt-prod__info">
+                  <div class="vt-prod__title">Croissant Bơ Pháp</div>
+                  <div class="vt-prod__desc">Nướng bơ Pháp thơm giòn</div>
+                  <div class="vt-prod__foot">
+                    <span class="vt-price" style="color:#7c6f63;">34.000đ</span>
+                    <span class="vt-badge vt-badge--muted">Tạm hết món</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vt-card vt-card--kraft" style="margin-bottom:0;">
+                <div style="font-weight:700;margin-bottom:5px;">Hỗ trợ nhanh tại bàn (Cooldown 30s):</div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                  <span class="vt-btn vt-btn--sec vt-btn--touch">
+                    <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    Gọi nhân viên
+                  </span>
+                  <span class="vt-btn vt-btn--disabled vt-btn--touch">
+                    <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Đã xin khăn (24s)
+                  </span>
+                  <span class="vt-btn vt-btn--sec vt-btn--touch">
+                    <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                    Tính tiền mặt
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="vt-bottombar">
+              <span class="vt-inline">
+                <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                <strong>2 ly</strong> · 122.000đ
+              </span>
+              <span class="vt-btn vt-btn--gold vt-btn--touch">Giỏ &amp; Đơn bàn &rarr;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Màn hình 1B: Chi tiết món & Tùy chọn -->
+        <div class="may">
+          <div class="may__tai"><span>1B · Tùy chọn món cộng dồn</span><span>375px</span></div>
+          <div class="vt-app">
+            <div class="vt-topbar">
+              <span>&larr; Quay lại</span>
+              <strong class="vt-serif">Chi tiết thức uống</strong>
+              <span class="vt-badge vt-badge--gold">Bàn 05</span>
+            </div>
+
+            <div class="vt-hero-img">
+              <img src="images/tra-sua-o-long.jpg" alt="Ảnh chi tiết Trà sữa Ô Long Kem Cheese">
+              <span class="vt-badge vt-badge--gold vt-hero-tag">Bán chạy nhất</span>
+              <span class="vt-stamp vt-hero-tag-r" style="color:#3b2314;border-color:#c89b54;background:#fff8eb;">Roasted Tea</span>
+            </div>
+
+            <div class="vt-body">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
+                <strong class="vt-serif" style="font-size:15.5px;">Trà sữa Ô Long Kem Cheese</strong>
+                <span class="vt-price">35.000đ</span>
+              </div>
+              <div style="font-size:11.5px;color:#725641;margin-bottom:8px;">Ô Long rang cổ điển kết hợp lớp kem phô mai mặn béo (giá đã gồm VAT).</div>
+
+              <div class="vt-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>1. Chọn Size</strong>
+                  <span class="vt-badge vt-badge--clay">Bắt buộc chọn 1</span>
+                </div>
+                <div class="vt-opt-row">
+                  <span class="vt-opt-label"><span class="vt-radio"></span> Size M (Tiêu chuẩn 500ml)</span>
+                  <span>+0đ</span>
+                </div>
+                <div class="vt-opt-row vt-opt-row--selected">
+                  <span class="vt-opt-label"><span class="vt-radio vt-radio--on"></span> Size L (Ly lớn 700ml)</span>
+                  <span>+6.000đ</span>
+                </div>
+              </div>
+
+              <div class="vt-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>2. Chọn Topping</strong>
+                  <span class="vt-badge vt-badge--cream">Đã chọn 2 / tối đa 3</span>
+                </div>
+                <div class="vt-opt-row vt-opt-row--selected">
+                  <span class="vt-opt-label">
+                    <span class="vt-check vt-check--on"><svg class="vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    Trân châu đường đen
+                  </span>
+                  <span>+8.000đ</span>
+                </div>
+                <div class="vt-opt-row vt-opt-row--selected">
+                  <span class="vt-opt-label">
+                    <span class="vt-check vt-check--on"><svg class="vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    Kem cheese phủ
+                  </span>
+                  <span>+12.000đ</span>
+                </div>
+                <div class="vt-opt-row">
+                  <span class="vt-opt-label"><span class="vt-check"></span> Thạch dừa sợi</span>
+                  <span>+6.000đ</span>
+                </div>
+              </div>
+
+              <div class="vt-card">
+                <strong>3. Đường &amp; Đá (Miễn phí 0đ)</strong>
+                <div style="margin:5px 0;">
+                  Đường: <span class="vt-cat">100%</span> <span class="vt-cat vt-cat--active">70%</span> <span class="vt-cat">50%</span> <span class="vt-cat">0%</span>
+                </div>
+                <div>
+                  Đá: <span class="vt-cat">Bình thường</span> <span class="vt-cat vt-cat--active">Ít đá</span> <span class="vt-cat">Riêng đá</span>
+                </div>
+              </div>
+
+              <div class="vt-card">
+                <strong>Ghi chú riêng cho ly:</strong>
+                <span class="vt-input" style="width:100%;margin-top:4px;">Để đá riêng giúp mình nhé</span>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                  <span>Số lượng: <span class="vt-btn vt-btn--sec">&minus;</span> <strong>2</strong> <span class="vt-btn vt-btn--sec">+</span></span>
+                  <span style="font-size:11px;color:#725641;">35k + 6k + 8k + 12k = <strong>61.000đ/ly</strong></span>
+                </div>
+              </div>
+
+              <span class="vt-btn vt-btn--block vt-btn--touch">Thêm vào giỏ · 122.000đ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Màn hình 1C: Giỏ & Theo dõi đơn nhiều lượt -->
+        <div class="may">
+          <div class="may__tai"><span>1C · Giỏ &amp; Tiến độ pha chế</span><span>375px</span></div>
+          <div class="vt-app">
+            <div class="vt-topbar">
+              <strong class="vt-serif">Đơn bàn B05</strong>
+              <span class="vt-badge vt-badge--sage"><span class="vt-dot"></span>SignalR &lt;2s</span>
+            </div>
+            <div class="vt-body">
+              <div class="vt-card vt-card--kraft">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>Giỏ chưa gửi (1 món)</strong>
+                  <strong class="vt-price">42.000đ</strong>
+                </div>
+                <div style="margin:5px 0;font-size:12px;">1&times; Trà Đào Cam Sả (M, Ít đá) <span style="color:#8c4a27;">[Sửa | Xóa]</span></div>
+                <span class="vt-btn vt-btn--block vt-btn--touch">Gửi đơn tới quầy Pha chế</span>
+              </div>
+
+              <!-- Đơn Pending -->
+              <div class="vt-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>Đơn #0043 · 14:12 (Minh)</strong>
+                  <span class="vt-badge vt-badge--gold">Pending · Chờ pha</span>
+                </div>
+                <div style="margin:6px 0;">
+                  2&times; Trà sữa Ô Long (L, +Trân châu, +Kem cheese, 70% đường, Ít đá) &mdash; <strong>122.000đ</strong>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <span class="vt-btn vt-btn--sec vt-btn--touch">
+                    <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    Sửa món
+                  </span>
+                  <span class="vt-btn vt-btn--clay vt-btn--touch">&times; Hủy đơn</span>
+                </div>
+              </div>
+
+              <!-- Đơn Preparing -->
+              <div class="vt-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>Đơn #0041 · 14:04</strong>
+                  <span class="vt-badge vt-badge--sage">Preparing · Đang pha</span>
+                </div>
+                <div style="margin:6px 0;">1&times; Cà phê Muối Huế (M) &mdash; <strong>39.000đ</strong></div>
+                <span class="vt-badge vt-badge--lock">
+                  <svg class="vt-ico vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Quầy đã nhận pha &mdash; Khóa sửa/hủy
+                </span>
+              </div>
+
+              <!-- Cảnh báo 409 Conflict -->
+              <div class="vt-card vt-card--alert" style="font-size:11.5px;">
+                <strong class="vt-inline">
+                  <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  Tranh chấp đồng thời (HTTP 409):
+                </strong>
+                Pha chế vừa chuyển đơn sang <code>Preparing</code> trước thao tác của bạn nên không thể sửa/hủy.
+              </div>
+
+              <!-- Đơn Served + Cancelled -->
+              <div class="vt-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>Đơn #0039 · 13:52</strong>
+                  <span class="vt-badge vt-badge--cream">Served · Đã lên</span>
+                </div>
+                <div style="margin-top:4px;">1&times; Bạc Xỉu Đá (M) &mdash; <strong>32.000đ</strong></div>
+              </div>
+
+              <div class="vt-card" style="opacity:0.78;background:#f7f1e8;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="text-decoration:line-through;">Đơn #0038 · 13:49</strong>
+                  <span class="vt-badge vt-badge--clay">Cancelled</span>
+                </div>
+                <div style="font-size:11px;color:#a84432;margin-top:3px;">Quầy hủy: "Tạm hết Croissant Bơ Pháp" · 0đ</div>
+              </div>
+            </div>
+            <div class="vt-bottombar">
+              <span>Tạm tính 3 đơn: <strong>193.000đ</strong></span>
+              <span class="vt-btn vt-btn--gold vt-btn--touch">Thanh toán &rarr;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Màn hình 1D: Thanh toán gộp phiên -->
+        <div class="may">
+          <div class="may__tai"><span>1D · Thanh toán gộp phiên</span><span>375px</span></div>
+          <div class="vt-app">
+            <div class="vt-topbar">
+              <span>&larr; Đơn bàn</span>
+              <strong class="vt-serif">Thanh toán Bàn 05</strong>
+              <span class="vt-badge vt-badge--gold">Gộp 3 đơn</span>
+            </div>
+            <div class="vt-body">
+              <div class="vt-card">
+                <div style="display:flex;justify-content:space-between;"><span>Tạm tính (đã gồm VAT):</span><span>193.000đ</span></div>
+                <div style="display:flex;gap:5px;margin:6px 0;align-items:center;">
+                  <span class="vt-input" style="flex:1;">CAFE10</span>
+                  <span class="vt-btn vt-btn--sec">Áp mã</span>
+                </div>
+                <div class="vt-inline" style="font-size:11px;color:#4d6b53;">
+                  <svg class="vt-ico vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Đã áp 1 mã/phiên: Giảm 10% tối đa 30.000đ</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;color:#4d6b53;font-weight:600;margin-top:4px;"><span>Giảm giá (CAFE10):</span><span>-19.300đ</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:14.5px;font-weight:700;border-top:1px solid #dfd0b8;padding-top:6px;margin-top:6px;">
+                  <span>Tổng phải trả:</span><span class="vt-price">173.700đ</span>
+                </div>
+              </div>
+
+              <div class="vt-card">
+                <strong>Chọn phương thức thanh toán</strong>
+                <div class="vt-opt-row vt-opt-row--selected">
+                  <span class="vt-opt-label"><span class="vt-radio vt-radio--on"></span> Chuyển khoản VietQR tự động</span>
+                  <span class="vt-badge vt-badge--sage">Tức thì</span>
+                </div>
+                <div class="vt-opt-row">
+                  <span class="vt-opt-label"><span class="vt-radio"></span> Tiền mặt tại bàn / quầy</span>
+                  <span class="vt-badge vt-badge--cream">Gọi thu ngân</span>
+                </div>
+                <div class="vt-opt-row">
+                  <span class="vt-opt-label"><span class="vt-radio"></span> MoMo / ZaloPay / ShopeePay Later</span>
+                  <span class="vt-badge vt-badge--amber">Sandbox</span>
+                </div>
+
+                <div style="text-align:center;margin-top:8px;padding:10px;background:#fbf6ee;border:1.5px dashed #c89b54;border-radius:8px;">
+                  <svg width="96" height="96" viewBox="0 0 90 90" aria-label="Minh họa mã VietQR động">
+                    <rect width="90" height="90" fill="#fffcf7" stroke="#3b2314" stroke-width="2"/>
+                    <rect x="8" y="8" width="22" height="22" fill="none" stroke="#3b2314" stroke-width="4"/>
+                    <rect x="14" y="14" width="10" height="10" fill="#3b2314"/>
+                    <rect x="60" y="8" width="22" height="22" fill="none" stroke="#3b2314" stroke-width="4"/>
+                    <rect x="66" y="14" width="10" height="10" fill="#3b2314"/>
+                    <rect x="8" y="60" width="22" height="22" fill="none" stroke="#3b2314" stroke-width="4"/>
+                    <rect x="14" y="66" width="10" height="10" fill="#3b2314"/>
+                    <rect x="38" y="12" width="6" height="6" fill="#8c4a27"/>
+                    <rect x="48" y="20" width="6" height="12" fill="#3b2314"/>
+                    <rect x="38" y="38" width="14" height="14" fill="#8c4a27"/>
+                    <rect x="14" y="38" width="16" height="6" fill="#3b2314"/>
+                    <rect x="58" y="42" width="20" height="6" fill="#3b2314"/>
+                    <rect x="40" y="60" width="12" height="20" fill="#3b2314"/>
+                    <rect x="60" y="64" width="18" height="14" fill="#8c4a27"/>
+                  </svg>
+                  <div style="font-size:11.5px;margin-top:5px;"><strong>173.700đ</strong> · Nội dung: <code>CFH4821</code></div>
+                  <div class="vt-inline" style="font-size:11px;color:#4d6b53;margin-top:4px;justify-content:center;">
+                    <svg class="vt-ico vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Đang chờ xác nhận tự động từ PayOS/VietQR...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Màn hình 1E: Sau thanh toán & Hết hạn phiên -->
+        <div class="may">
+          <div class="may__tai"><span>1E · Đóng phiên &amp; Hết hạn QR</span><span>375px</span></div>
+          <div class="vt-app">
+            <div class="vt-topbar">
+              <div class="vt-brand">CafeHub · Bàn 05</div>
+              <span class="vt-badge vt-badge--muted">Closed · Hết hạn</span>
+            </div>
+            <div class="vt-body">
+              <div class="vt-card vt-card--done" style="text-align:center;padding:14px 10px;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4d6b53" stroke-width="2.5" aria-hidden="true" style="margin:0 auto 4px;display:block;"><circle cx="12" cy="12" r="10"/><polyline points="16 9 10.5 15 8 12.5"/></svg>
+                <strong class="vt-serif" style="font-size:15.5px;display:block;">Thanh toán thành công!</strong>
+                <div style="font-size:11.5px;color:#3d5742;margin-top:3px;">Phiên #4821 đã kết thúc &mdash; Cảm ơn quý khách</div>
+              </div>
+
+              <div class="vt-card vt-card--kraft" style="text-align:center;">
+                <span class="vt-badge vt-badge--lock">
+                  <svg class="vt-ico vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Mã phiên QR cũ đã vô hiệu (HTTP 410)
+                </span>
+                <div style="font-size:11.5px;color:#5c3a21;margin-top:6px;">Các thiết bị mở link phiên #4821 không thể sửa hoặc gọi thêm đơn. Nếu ngồi tiếp, vui lòng quét lại tem QR tại bàn để mở lượt mới.</div>
+              </div>
+
+              <div class="vt-receipt">
+                <div style="text-align:center;font-weight:700;">TÓM TẮT HÓA ĐƠN #4821</div>
+                <div>--------------------------------</div>
+                <div>2x Trà sữa Ô Long (L) .. 122.000</div>
+                <div>1x Cà phê Muối Huế (M) .  39.000</div>
+                <div>1x Bạc Xỉu Đá (M) ......  32.000</div>
+                <div>--------------------------------</div>
+                <div>Giảm giá (CAFE10):       -19.300</div>
+                <div><strong>ĐÃ TRẢ (VietQR):        173.700đ</strong></div>
+                <div>Lúc: 14:28 · 07/12/2026</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="nhom-pha-che">4. Nhóm Quầy Pha chế (Barista Display - Tablet/Desktop)</h2>
+      <p>Bảng hàng đợi real-time nhận đơn qua SignalR (&lt; 2s), kiểm soát khóa sửa/hủy ngay khi chuyển <code>Pending &rarr; Preparing</code> và bắt buộc nhập lý do nếu quầy hủy đơn (<code>US-06</code>).</p>
+      <div class="mau">
+        <div class="may may--rong">
+          <div class="may__tai"><span>Màn hình Pha chế · Bảng phiếu đơn cổ điển</span><span>Tablet / Desktop · Role: Barista</span></div>
+          <div class="vt-app">
+            <div class="vt-topbar">
+              <div class="vt-brand">
+                <svg class="vt-ico--lg" viewBox="0 0 24 24" fill="none" stroke="#c89b54" stroke-width="2" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+                <span>Quầy Pha Chế CafeHub</span>
+                <span class="vt-stamp">KDS</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                <span class="vt-badge vt-badge--sage"><span class="vt-dot"></span>SignalR Trực tuyến (&lt;2s)</span>
+                <span class="vt-badge vt-badge--cream">
+                  <svg class="vt-ico vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  Âm báo: Bật
+                </span>
+                <span class="vt-badge vt-badge--gold">Barista: Hoàng · 14:13</span>
+              </div>
+            </div>
+            <div class="vt-body">
+              <div class="vt-cats">
+                <span class="vt-cat vt-cat--active">Tất cả quầy (4)</span>
+                <span class="vt-cat">Cà phê (1)</span>
+                <span class="vt-cat">Trà sữa &amp; Trà (2)</span>
+                <span class="vt-cat">Bánh (0)</span>
+              </div>
+
+              <div class="vt-grid-3">
+                <!-- Cột Pending -->
+                <div class="vt-card vt-card--kraft">
+                  <div class="vt-inline" style="font-weight:700;margin-bottom:7px;">
+                    <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Chờ nhận pha (Pending · 1)</span>
+                  </div>
+                  <div class="vt-card" style="border-left:4px solid #c89b54;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <strong>#0043 · Bàn 05 (Minh)</strong>
+                      <span class="vt-badge vt-badge--gold">00:45</span>
+                    </div>
+                    <div style="margin:6px 0;font-size:12px;">
+                      • <strong>2&times; Trà sữa Ô Long Kem Cheese</strong><br>
+                      <span class="vt-badge vt-badge--cream">Size L</span>
+                      <span class="vt-badge vt-badge--cream">+Trân châu</span>
+                      <span class="vt-badge vt-badge--cream">+Kem cheese</span><br>
+                      <small style="color:#5c3a21;">70% đường · Ít đá</small><br>
+                      <span style="color:#a84432;font-weight:700;">Ghi chú: Để đá riêng</span>
+                    </div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      <span class="vt-btn">Bắt đầu pha (Khóa)</span>
+                      <span class="vt-btn vt-btn--clay">&times; Hủy kèm lý do</span>
+                    </div>
+                    <div style="margin-top:7px;padding:6px;background:#fae9e4;border:1px dashed #c87b6d;border-radius:6px;font-size:11px;">
+                      <strong>Mẫu lý do hủy bắt buộc:</strong> <code>Hết nguyên liệu đột xuất</code> &rarr; Khách thấy ngay.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Cột Preparing -->
+                <div class="vt-card vt-card--kraft">
+                  <div class="vt-inline" style="font-weight:700;margin-bottom:7px;">
+                    <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
+                    <span>Đang pha chế (Preparing · 1)</span>
+                  </div>
+                  <div class="vt-card" style="border-left:4px solid #4d6b53;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <strong>#0041 · Bàn 05</strong>
+                      <span class="vt-badge vt-badge--sage">03:12</span>
+                    </div>
+                    <div style="margin:6px 0;">
+                      <div class="vt-opt-label">
+                        <span class="vt-check vt-check--sage"><svg class="vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
+                        <strong>1&times; Cà phê Muối Huế</strong>
+                      </div>
+                      <div style="margin-top:3px;"><span class="vt-badge vt-badge--cream">Size M</span> <small>Ít đá</small></div>
+                    </div>
+                    <span class="vt-btn vt-btn--sage vt-btn--block">Hoàn thành / Đã phục vụ</span>
+                  </div>
+                </div>
+
+                <!-- Cột Served -->
+                <div class="vt-card vt-card--kraft">
+                  <div class="vt-inline" style="font-weight:700;margin-bottom:7px;">
+                    <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="#4d6b53" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Đã phục vụ gần đây (Served)</span>
+                  </div>
+                  <div class="vt-card">
+                    <strong>#0039 · Bàn 05</strong> · 1&times; Bạc Xỉu Đá<br>
+                    <small style="color:#725641;">Đã lên món lúc 13:58</small>
+                  </div>
+                  <div class="vt-card">
+                    <strong>#0038 · Bàn 02</strong> · 2&times; Trà Đào Cam Sả<br>
+                    <small style="color:#725641;">Đã lên món lúc 13:51</small>
+                  </div>
+                  <div class="vt-card" style="background:#f8ece9;border-color:#dfb7af;">
+                    <strong>#0037 · Bàn 05 (Đã hủy)</strong><br>
+                    <small style="color:#a84432;">Lý do: Hết Croissant Bơ Pháp</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="nhom-thu-ngan">5. Nhóm Thu ngân / Phục vụ (Cashier Desk)</h2>
+      <p>Điều phối sơ đồ bàn theo khu vực, xử lý chuông gọi tại bàn, chuyển/gộp bàn, đối soát tiền mặt hoặc VietQR và in hóa đơn trình duyệt khổ 80mm (<code>US-04</code>, <code>US-07</code>, <code>US-08</code>, <code>Q-03</code>).</p>
+      <div class="mau">
+        <div class="may may--rong">
+          <div class="may__tai"><span>Quầy Thu Ngân · Sơ đồ bàn, Chuyển/Gộp bàn &amp; Hóa đơn 80mm</span><span>Desktop / Tablet · Role: Cashier</span></div>
+          <div class="vt-app">
+            <div class="vt-topbar">
+              <div class="vt-brand">
+                <svg class="vt-ico--lg" viewBox="0 0 24 24" fill="none" stroke="#c89b54" stroke-width="2" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+                <span>Thu ngân CafeHub</span>
+                <span class="vt-stamp">POS</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                <span class="vt-badge vt-badge--clay">
+                  <svg class="vt-ico vt-ico--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  2 yêu cầu chưa xử lý
+                </span>
+                <span class="vt-badge vt-badge--gold">Thu ngân: Lan</span>
+              </div>
+            </div>
+            <div class="vt-body">
+              <div class="vt-card vt-card--alert">
+                <strong>Yêu cầu trực tiếp từ bàn (có âm báo):</strong>
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;">
+                  <span>• <strong>Bàn 05:</strong> Yêu cầu tính tiền mặt (10 giây trước)</span>
+                  <span class="vt-btn vt-btn--clay">Đã tiếp nhận</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;">
+                  <span>• <strong>Bàn 02:</strong> Xin thêm khăn giấy / nước lọc (32 giây trước)</span>
+                  <span class="vt-btn vt-btn--clay">Đã tiếp nhận</span>
+                </div>
+              </div>
+
+              <div class="vt-grid-2">
+                <div>
+                  <div class="vt-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
+                      <strong>Sơ đồ bàn (Tầng 1 &amp; Sân vườn)</strong>
+                      <span class="vt-badge vt-badge--cream">6 bàn</span>
+                    </div>
+                    <div class="vt-tables-grid" style="margin-top:7px;">
+                      <div class="vt-table-tile"><strong>Bàn 01</strong><br><small>Trống · Mở bàn</small></div>
+                      <div class="vt-table-tile vt-table-tile--alert"><strong>Bàn 02 (Cảnh báo)</strong><br>85.000đ · 22p</div>
+                      <div class="vt-table-tile vt-table-tile--open"><strong>Bàn 03</strong><br>64.000đ · 15p</div>
+                      <div class="vt-table-tile vt-table-tile--alert"><strong>Bàn 05 (Tính tiền)</strong><br>173.700đ · 25p</div>
+                      <div class="vt-table-tile vt-table-tile--stale"><strong>Bàn 06 (Rỗng)</strong><br><small>0đ · 46p chưa đặt</small></div>
+                      <div class="vt-table-tile"><strong>Bàn 08</strong><br><small>Trống (Sân vườn)</small></div>
+                    </div>
+                    <div style="font-size:11px;color:#725641;margin-top:6px;">
+                      <strong>Bàn 06</strong> mở &gt;45 phút chưa phát sinh đơn (<code>Q-03</code>): hiển thị nút <span class="vt-badge vt-badge--amber">Đóng phiên rỗng</span>.
+                    </div>
+                  </div>
+
+                  <div class="vt-card">
+                    <strong>Thao tác phiên Bàn 05 (#4821)</strong>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">
+                      <span class="vt-btn vt-btn--sec">Chuyển bàn</span>
+                      <span class="vt-btn vt-btn--sec">Gộp bàn</span>
+                      <span class="vt-btn vt-btn--sec">% Đổi mã giảm giá</span>
+                      <span class="vt-btn vt-btn--sage">Thu đủ 173.700đ &amp; Đóng bàn</span>
+                      <span class="vt-btn">In hóa đơn 80mm</span>
+                    </div>
+                    <div class="vt-card vt-card--kraft" style="margin-top:8px;margin-bottom:0;font-size:11.5px;">
+                      <strong>Xem trước Chuyển / Gộp bàn:</strong>
+                      <div style="margin-top:4px;">• Chuyển <code>Bàn 05</code> &rarr; <span class="vt-input">Bàn 08 (Trống)</span> <span class="vt-btn vt-btn--sec">Xác nhận chuyển</span></div>
+                      <div style="margin-top:4px;">• Gộp <span class="vt-input">Bàn 03 (64k)</span> &rarr; <code>Bàn 05</code> <span class="vt-btn vt-btn--sec">Gộp &amp; đóng B03</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="vt-receipt">
+                    <div style="text-align:center;font-weight:700;font-size:13px;">CAFEHUB ROASTERY</div>
+                    <div style="text-align:center;">PHIẾU THANH TOÁN · BÀN 05</div>
+                    <div>----------------------------------</div>
+                    <div>Phiên: #4821 · Thu ngân: Lan</div>
+                    <div>Giờ vào: 13:52 · In lúc: 14:28</div>
+                    <div>----------------------------------</div>
+                    <div>2x Trà sữa Ô Long (L) .... 122.000</div>
+                    <div>   +Trân châu, +Kem cheese</div>
+                    <div>   (70% đường, Ít đá)</div>
+                    <div>1x Cà phê Muối Huế (M) ...  39.000</div>
+                    <div>1x Bạc Xỉu Đá (M) ........  32.000</div>
+                    <div>----------------------------------</div>
+                    <div>Tạm tính:                  193.000</div>
+                    <div>Giảm giá (CAFE10):         -19.300</div>
+                    <div><strong>TỔNG CỘNG (gồm VAT):       173.700đ</strong></div>
+                    <div>Hình thức: Tiền mặt / VietQR</div>
+                    <div style="text-align:center;margin-top:6px;">Cảm ơn &amp; Hẹn gặp lại quý khách!</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="nhom-quan-tri">6. Nhóm Quản trị viên &amp; Đăng nhập (Admin Portal &amp; Auth)</h2>
+      <p>Bao phủ trọn vẹn mọi màn hình quản trị trong đặc tả: Menu &amp; Tùy chọn, Bàn &amp; In Poster QR tĩnh, Mã giảm giá, Tài khoản nhân viên, Báo cáo doanh thu, Nhật ký Audit Log và Đăng nhập JWT (<code>US-09</code>).</p>
+
+      <!-- Admin 6A: Menu & Tùy chọn -->
+      <div class="mau">
+        <div class="may may--rong">
+          <div class="may__tai"><span>6A · Cổng Quản trị — Quản lý Thực đơn &amp; Tùy chọn</span><span>Desktop · Role: Admin</span></div>
+          <div class="vt-app">
+            <div class="vt-admin-shell">
+              <div class="vt-admin-nav">
+                <div class="vt-serif" style="font-weight:700;color:#c89b54;margin-bottom:10px;font-size:15px;">CafeHub Admin</div>
+                <div class="vt-admin-nav__item vt-admin-nav__item--active">
+                  <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                  <span>Menu &amp; Tùy chọn</span>
+                </div>
+                <div class="vt-admin-nav__item">
+                  <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M19 14h2v7h-7v-2"/></svg>
+                  <span>Bàn &amp; In QR tĩnh</span>
+                </div>
+                <div class="vt-admin-nav__item">
+                  <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                  <span>Mã giảm giá</span>
+                </div>
+                <div class="vt-admin-nav__item">
+                  <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>Tài khoản nhân viên</span>
+                </div>
+                <div class="vt-admin-nav__item">
+                  <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  <span>Báo cáo doanh thu</span>
+                </div>
+                <div class="vt-admin-nav__item">
+                  <svg class="vt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+                  <span>Nhật ký Audit Log</span>
+                </div>
+              </div>
+              <div class="vt-body">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                  <strong class="vt-serif" style="font-size:15.5px;">Danh sách Món &amp; Cấu hình Tùy chọn</strong>
+                  <span class="vt-btn">+ Thêm món mới</span>
+                </div>
+
+                <div class="vt-prod">
+                  <div class="vt-prod__img">
+                    <img src="images/tra-sua-o-long.jpg" alt="Trà sữa Ô Long Kem Cheese">
+                  </div>
+                  <div class="vt-prod__info">
+                    <div class="vt-prod__title">Trà sữa Ô Long Kem Cheese · <span class="vt-price">35.000đ</span> <span class="vt-badge vt-badge--sage">Đang bán</span></div>
+                    <div class="vt-prod__desc">Size: M (+0đ), L (+6k) [Bắt buộc] · Topping: 3 món [Tối đa 3] · Đường/Đá: 0đ</div>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <span class="vt-btn vt-btn--sec">Sửa giá / Ảnh / Tùy chọn</span>
+                    <span class="vt-btn vt-btn--clay">Ẩn (Xóa mềm)</span>
+                  </div>
+                </div>
+
+                <div class="vt-prod">
+                  <div class="vt-prod__img">
+                    <img src="images/ca-phe-muoi.jpg" alt="Cà phê Muối Huế">
+                  </div>
+                  <div class="vt-prod__info">
+                    <div class="vt-prod__title">Cà phê Muối Huế · <span class="vt-price">39.000đ</span> <span class="vt-badge vt-badge--sage">Đang bán</span></div>
+                    <div class="vt-prod__desc">Size: M (+0đ) · Đường/Đá: 0đ · Đổi giá không làm sai snapshot đơn cũ</div>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <span class="vt-btn vt-btn--sec">Sửa giá / Tùy chọn</span>
+                    <span class="vt-btn vt-btn--clay">Ẩn (Xóa mềm)</span>
+                  </div>
+                </div>
+
+                <div class="vt-card vt-card--kraft" style="margin-bottom:0;">
+                  <strong>Cấu hình nhanh nhóm tùy chọn của món:</strong>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:5px;font-size:11.5px;">
+                    <span>• <strong>Size</strong> (<code>IsRequired = true</code>, tối đa 1)</span>
+                    <span>• <strong>Topping</strong> (<code>MaxSelections = 3</code>, phụ phí <code>&gt;= 0</code>)</span>
+                    <span>• <strong>Đường/Đá</strong> (0đ miễn phí)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin 6B: Bàn QR & Mã giảm giá -->
+      <div class="mau">
+        <div class="may may--rong">
+          <div class="may__tai"><span>6B · Quản lý Bàn QR Tĩnh &amp; Mã giảm giá (Vouchers)</span><span>Desktop · Role: Admin</span></div>
+          <div class="vt-app">
+            <div class="vt-body">
+              <div class="vt-grid-2">
+                <!-- Cột Bàn & In Poster QR -->
+                <div class="vt-card" style="margin-bottom:0;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <strong class="vt-serif" style="font-size:14.5px;">Bàn &amp; In Poster QR Cổ Điển</strong>
+                    <span class="vt-btn">+ Thêm bàn</span>
+                  </div>
+                  <div class="vt-poster">
+                    <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#8c4a27;font-weight:700;">CAFEHUB ROASTERY · SINCE 2026</div>
+                    <div class="vt-serif" style="font-size:18px;font-weight:700;margin:2px 0 6px;">BÀN 05 · TẦNG 1</div>
+                    <svg width="78" height="78" viewBox="0 0 90 90" aria-hidden="true">
+                      <rect width="90" height="90" fill="#fffcf7" stroke="#3b2314" stroke-width="2.5"/>
+                      <rect x="8" y="8" width="22" height="22" fill="none" stroke="#3b2314" stroke-width="4"/>
+                      <rect x="14" y="14" width="10" height="10" fill="#3b2314"/>
+                      <rect x="60" y="8" width="22" height="22" fill="none" stroke="#3b2314" stroke-width="4"/>
+                      <rect x="66" y="14" width="10" height="10" fill="#3b2314"/>
+                      <rect x="8" y="60" width="22" height="22" fill="none" stroke="#3b2314" stroke-width="4"/>
+                      <rect x="14" y="66" width="10" height="10" fill="#3b2314"/>
+                      <rect x="38" y="38" width="14" height="14" fill="#8c4a27"/>
+                      <rect x="42" y="14" width="8" height="14" fill="#3b2314"/>
+                      <rect x="14" y="42" width="14" height="8" fill="#3b2314"/>
+                      <rect x="62" y="46" width="16" height="8" fill="#3b2314"/>
+                      <rect x="42" y="62" width="14" height="16" fill="#3b2314"/>
+                    </svg>
+                    <div style="font-size:11px;margin-top:5px;">Quét mã để gọi món &amp; thanh toán tại bàn</div>
+                    <div style="font-size:10.5px;margin-top:2px;"><code>/t/BAN-05-K9X2</code></div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                    <span class="vt-btn">In poster PDF</span>
+                    <span class="vt-btn vt-btn--sec">Xoay mã QR mới</span>
+                    <span class="vt-btn vt-btn--clay">Lưu trữ bàn</span>
+                  </div>
+                </div>
+
+                <!-- Cột Mã giảm giá -->
+                <div class="vt-card" style="margin-bottom:0;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <strong class="vt-serif" style="font-size:14.5px;">Quản lý Mã giảm giá</strong>
+                    <span class="vt-btn">+ Tạo Voucher</span>
+                  </div>
+                  <div class="vt-table-wrap">
+                    <table class="vt-table">
+                      <thead>
+                        <tr>
+                          <th>Mã</th>
+                          <th>Chính sách</th>
+                          <th>Lượt</th>
+                          <th>Trạng thái</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><code>CAFE10</code></td>
+                          <td>Giảm 10% (trần 30k), đơn &ge; 80k</td>
+                          <td>42 / 200</td>
+                          <td><span class="vt-badge vt-badge--sage">Hiệu lực</span></td>
+                        </tr>
+                        <tr>
+                          <td><code>TRUA20K</code></td>
+                          <td>Giảm 20.000đ, đơn &ge; 100k</td>
+                          <td>50 / 50</td>
+                          <td><span class="vt-badge vt-badge--muted">Hết lượt</span></td>
+                        </tr>
+                        <tr>
+                          <td><code>OPENING</code></td>
+                          <td>Giảm 15% (trần 40k)</td>
+                          <td>180 / 300</td>
+                          <td><span class="vt-badge vt-badge--clay">Hết hạn</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div style="font-size:11.5px;color:#725641;">
+                    Khóa đồng thời bằng <code>RowVersion</code> để không vượt <code>MaxUsageCount</code> khi nhiều bàn áp cùng lúc.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin 6C: Nhân viên, Doanh thu, Audit Log & Đăng nhập -->
+      <div class="mau">
+        <div class="may may--rong">
+          <div class="may__tai"><span>6C · Báo cáo Doanh thu, Nhân viên, Audit Log &amp; Đăng nhập JWT</span><span>Desktop · Role: Admin / Auth</span></div>
+          <div class="vt-app">
+            <div class="vt-body">
+              <div class="vt-kpi-row">
+                <div class="vt-kpi">
+                  <div class="vt-kpi__label">Doanh thu hôm nay</div>
+                  <div class="vt-kpi__val">14.850.000đ</div>
+                </div>
+                <div class="vt-kpi">
+                  <div class="vt-kpi__label">Số phiên đã đóng</div>
+                  <div class="vt-kpi__val">128 phiên</div>
+                </div>
+                <div class="vt-kpi">
+                  <div class="vt-kpi__label">Tiền mặt / VietQR</div>
+                  <div class="vt-kpi__val">42% / 58%</div>
+                </div>
+                <div class="vt-kpi">
+                  <div class="vt-kpi__label">Món bán chạy nhất</div>
+                  <div class="vt-kpi__val">Ô Long Cheese</div>
+                </div>
+              </div>
+
+              <div class="vt-grid-2">
+                <!-- Tài khoản nhân viên + Đăng nhập JWT -->
+                <div>
+                  <div class="vt-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                      <strong>Tài khoản nhân viên (RBAC)</strong>
+                      <span class="vt-btn">+ Cấp tài khoản</span>
+                    </div>
+                    <div class="vt-table-wrap" style="margin-bottom:0;">
+                      <table class="vt-table">
+                        <thead>
+                          <tr><th>Tài khoản</th><th>Vai trò</th><th>Trạng thái</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td><code>admin.an</code></td><td>Admin</td><td><span class="vt-badge vt-badge--sage">Hoạt động</span></td></tr>
+                          <tr><td><code>cashier.lan</code></td><td>Cashier</td><td><span class="vt-badge vt-badge--sage">Hoạt động</span></td></tr>
+                          <tr><td><code>barista.hoang</code></td><td>Barista</td><td><span class="vt-badge vt-badge--sage">Hoạt động</span></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="vt-card vt-card--kraft" style="margin-bottom:0;">
+                    <strong>Màn hình Đăng nhập nhân viên (JWT + Refresh Cookie)</strong>
+                    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px;align-items:center;">
+                      <span class="vt-input">cashier.lan</span>
+                      <span class="vt-input">**********</span>
+                      <span class="vt-btn">Đăng nhập</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Audit Log -->
+                <div class="vt-card" style="margin-bottom:0;">
+                  <strong>Nhật ký Audit Log (Append-only)</strong>
+                  <div class="vt-table-wrap" style="margin-top:6px;margin-bottom:0;">
+                    <table class="vt-table">
+                      <thead>
+                        <tr><th>Giờ</th><th>Tác nhân</th><th>Hành động &amp; Thay đổi</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><code>14:28</code></td>
+                          <td>Webhook</td>
+                          <td>Chốt VietQR phiên <code>#4821</code> · <code>173.700đ</code> &rarr; <code>Closed</code></td>
+                        </tr>
+                        <tr>
+                          <td><code>14:10</code></td>
+                          <td>admin.an</td>
+                          <td>Sửa giá <em>Cà phê Muối</em>: <code>35k &rarr; 39k</code> (đơn cũ giữ snapshot)</td>
+                        </tr>
+                        <tr>
+                          <td><code>14:05</code></td>
+                          <td>barista.hoang</td>
+                          <td>Đơn <code>#0041</code>: <code>Pending &rarr; Preparing</code></td>
+                        </tr>
+                        <tr>
+                          <td><code>13:55</code></td>
+                          <td>cashier.lan</td>
+                          <td>Chuyển bàn phiên <code>#4819</code>: <code>B02 &rarr; B08</code></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

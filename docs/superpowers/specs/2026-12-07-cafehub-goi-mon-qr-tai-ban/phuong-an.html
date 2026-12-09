@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Các phương án · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Các phương án kiến trúc</h1>
+        <p class="dau-trang__phu">So sánh các lựa chọn thiết kế cốt lõi cho cơ chế mã QR bàn, đồng bộ trạng thái và tích hợp thanh toán.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận lựa chọn</h3>
+        <p>Hệ thống chọn <strong>Phương án A (QR tĩnh tại bàn + TableSession động)</strong> cho cơ chế mã bàn, <strong>Phương án A (SignalR + Optimistic Concurrency)</strong> cho đồng bộ quầy và khóa đơn, và <strong>Phương án B (Tiền mặt + VietQR tự động, sẵn cấu trúc mở rộng ví điện tử)</strong> cho thanh toán.</p>
+      </div>
+
+      <h2 id="nhom-1-qr-ban">1. Cơ chế mã QR tại bàn và hết hạn sau thanh toán</h2>
+
+      <div class="pa">
+        <div class="pa__dau">
+          <span class="pa__ma">A</span>
+          <span class="pa__ten">QR tĩnh trên bàn + Phiên bàn động (TableSession)</span>
+          <span class="muc">Đề xuất</span>
+        </div>
+        <p>Mỗi bàn dán 1 mã QR cố định trỏ vào <code>/t/{tableCode}</code>. Khi khách đầu tiên quét, server tạo <code>TableSession</code> mới kèm <code>SessionToken</code> bảo mật (lưu hash ở DB). Khi thanh toán xong, <code>TableSession</code> chuyển sang <code>Closed</code>; token phiên cũ lập tức hết hiệu lực, còn mã QR trên bàn sẵn sàng mở phiên mới cho lượt khách kế tiếp.</p>
+        <ul>
+          <li><strong>Ưu điểm:</strong> Không tốn công in lại QR giấy cho từng khách; nhiều người cùng bàn quét 1 QR vào chung phiên; vẫn đảm bảo mã phiên hết hạn tuyệt đối sau khi thanh toán; chuyển/gộp bàn dễ dàng trên DB.</li>
+          <li><strong>Nhược điểm:</strong> Cần cơ chế xoay mã QR (<code>RotateQrCode</code>) phòng trường hợp khách cũ chụp lại URL bàn <code>/t/{tableCode}</code> phá bằng cách tạo phiên khi bàn trống (giảm thiểu bằng geofence nhẹ hoặc nhân viên xác nhận/hủy phiên trống trên sơ đồ bàn).</li>
+        </ul>
+      </div>
+
+      <div class="pa">
+        <div class="pa__dau">
+          <span class="pa__ma">B</span>
+          <span class="pa__ten">In phiếu QR động mới cho mỗi lượt khách tại quầy</span>
+          <span class="muc muc--thap">Đã bỏ</span>
+        </div>
+        <p>Mỗi lần khách vào quán, thu ngân phải bấm mở bàn và in một tờ QR dùng 1 lần đặt lên bàn; thanh toán xong QR hết hạn vĩnh viễn.</p>
+        <ul>
+          <li><strong>Ưu điểm:</strong> Tránh hoàn toàn tình trạng người ngồi ngoài quét lại URL bàn tĩnh.</li>
+          <li><strong>Nhược điểm:</strong> Bắt buộc phụ thuộc máy in nhiệt khi đón khách, làm chậm quy trình tự phục vụ tại bàn; bỏ ngày 07/12/2026 theo chốt yêu cầu BA.</li>
+        </ul>
+      </div>
+
+      <h2 id="nhom-2-thanh-toan">2. Tích hợp thanh toán và mở rộng ví điện tử</h2>
+
+      <div class="pa">
+        <div class="pa__dau">
+          <span class="pa__ma">A</span>
+          <span class="pa__ten">Chỉ tiền mặt + Chuyển khoản VietQR thủ công (thu ngân tự nhìn ảnh)</span>
+          <span class="muc muc--thap">Đã bỏ</span>
+        </div>
+        <p>Hiển thị ảnh QR ngân hàng tĩnh, nhân viên tự đối chiếu màn hình điện thoại khách.</p>
+        <ul>
+          <li><strong>Nhược điểm:</strong> Dễ gian lận ảnh chuyển khoản giả, thu ngân phải thao tác tay để đóng bàn, không tự động hết hạn QR ngay lập tức.</li>
+        </ul>
+      </div>
+
+      <div class="pa">
+        <div class="pa__dau">
+          <span class="pa__ma">B</span>
+          <span class="pa__ten">Tiền mặt + VietQR tự động (PayOS/Casso) &amp; Adapter chờ MoMo / ZaloPay / ShopeePay Later</span>
+          <span class="muc">Đề xuất</span>
+        </div>
+        <p>Áp dụng mẫu <code>IPaymentGateway</code> trong Application/Infrastructure. Giai đoạn 1 kích hoạt chạy thật <code>CashPaymentProvider</code> và <code>VietQrPaymentProvider</code> (tự sinh QR động và nhận webhook tự động đóng bàn); đồng thời xây sẵn interface/endpoint webhook/UI chọn phương thức cho <code>MoMo</code>, <code>ZaloPay</code> và <code>ShopeePayLater</code> (chạy sandbox hoặc chờ điền khóa Merchant khi quán đăng ký xong).</p>
+        <ul>
+          <li><strong>Ưu điểm:</strong> Vận hành thật ngay bằng tiền mặt và VietQR phí thấp; không phải sửa thiết kế DB hay luồng checkout khi bật thêm ví trả sau/ví điện tử.</li>
+          <li><strong>Nhược điểm:</strong> Phần MoMo/ZaloPay/ShopeePay Later chỉ chạy chế độ sandbox cho tới khi quán có hồ sơ doanh nghiệp với đối tác ví.</li>
+        </ul>
+      </div>
+
+      <div class="pa">
+        <div class="pa__dau">
+          <span class="pa__ma">C</span>
+          <span class="pa__ten">Chỉ dùng một cổng trung gian lớn (OnePay / PayOO) ngay từ đầu</span>
+          <span class="muc muc--canh-bao">Đường lui</span>
+        </div>
+        <p>Tích hợp toàn bộ chuyển khoản và ví qua 1 cổng thương mại duy nhất.</p>
+        <ul>
+          <li><strong>Lý do giữ làm đường lui:</strong> Nếu sau này quán ký hợp đồng với một cổng tổng hợp hỗ trợ cả MoMo, ZaloPay và ShopeePay Later trong 1 API, chỉ cần viết thêm 1 implementation của <code>IPaymentGateway</code> thay thế.</li>
+        </ul>
+      </div>
+
+      <h2 id="nhom-3-realtime">3. Đồng bộ quầy pha chế và khóa sửa đơn</h2>
+      <div class="diem-luoi">
+        <div class="diem">
+          <div class="diem__ten">Phương án A: SignalR + RowVersion (Đề xuất)</div>
+          <div class="diem__mo">Đẩy sự kiện hai chiều &lt; 2s từ WebApi; kết hợp concurrency token ở EF Core để chặn sửa/hủy trễ nhịp với mã 409.</div>
+          <div class="diem__gia">Phù hợp .NET 10, ít chi phí hạ tầng</div>
+        </div>
+        <div class="diem">
+          <div class="diem__ten">Phương án B: Polling định kỳ 5 giây (Đã bỏ)</div>
+          <div class="diem__mo">Client liên tục gọi GET mỗi 5 giây; tốn tải vô ích và độ trễ khóa đơn lên tới 5 giây dễ gây hiểu lầm cho khách.</div>
+          <div class="diem__gia">Không đạt SLA &lt; 2s</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

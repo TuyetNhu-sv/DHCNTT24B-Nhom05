@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Thiết kế dữ liệu · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Thiết kế dữ liệu (EF Core 10)</h1>
+        <p class="dau-trang__phu">Lược đồ bảng, cấu hình Fluent API, khóa chống trùng lặp phiên bàn, snapshot giá và Audit Log.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận thiết kế dữ liệu</h3>
+        <p>Sử dụng một <code>CafeHubDbContext</code> duy nhất theo chuẩn EF Core 10, cấu hình qua từng file <code>IEntityTypeConfiguration&lt;T&gt;</code> (không đặt attribute EF trong Domain). Toàn bộ tiền tệ dùng <code>decimal(18,0)</code> VNĐ, thời gian lưu UTC, bảng có sửa đồng thời mang <code>RowVersion</code>, danh mục/món/bàn dùng soft-delete, và chi tiết đơn lưu snapshot đầy đủ để không bị sai lệch khi đổi menu.</p>
+      </div>
+
+      <h2 id="danh-sach-bang">1. Lược đồ các bảng chính</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Bảng</th>
+              <th>Cột khóa &amp; Trường trọng yếu</th>
+              <th>Ràng buộc / Index nổi bật</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>DiningTables</code></td>
+              <td><code>Id (uuid PK)</code>, <code>Code (varchar 32)</code>, <code>Name</code>, <code>Area</code>, <code>IsDeleted</code>, <code>DeletedAtUtc</code></td>
+              <td>Unique index trên <code>Code</code> (lọc <code>IsDeleted = false</code>).</td>
+            </tr>
+            <tr>
+              <td><code>TableSessions</code></td>
+              <td><code>Id (uuid PK)</code>, <code>TableId (FK)</code>, <code>SessionTokenHash (varchar 128)</code>, <code>Status</code>, <code>MergedIntoSessionId</code>, <code>AppliedVoucherCode</code>, <code>DiscountAmount (decimal 18,0)</code>, <code>OpenedAtUtc</code>, <code>ClosedAtUtc</code>, <code>RowVersion</code></td>
+              <td><strong>Unique Filtered Index</strong> trên <code>TableId WHERE Status = 'Open'</code>; Index trên <code>SessionTokenHash</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Orders</code></td>
+              <td><code>Id (uuid PK)</code>, <code>TableSessionId (FK)</code>, <code>OrderNumber</code>, <code>CustomerLabel</code>, <code>Status</code>, <code>SubtotalAmount</code>, <code>CancelReason</code>, <code>CreatedAtUtc</code>, <code>PreparingAtUtc</code>, <code>ServedAtUtc</code>, <code>RowVersion</code></td>
+              <td>Index trên <code>(TableSessionId, Status)</code> và <code>(Status, CreatedAtUtc)</code> cho màn hình Pha chế.</td>
+            </tr>
+            <tr>
+              <td><code>OrderItems</code></td>
+              <td><code>Id (uuid PK)</code>, <code>OrderId (FK)</code>, <code>MenuItemId</code>, <code>ItemNameSnapshot</code>, <code>BasePriceSnapshot</code>, <code>Quantity</code>, <code>UnitTotalPrice</code>, <code>LineTotalAmount</code>, <code>SugarLevelSnapshot</code>, <code>IceLevelSnapshot</code>, <code>Note</code></td>
+              <td>Không cascade delete từ <code>MenuItems</code> để bảo toàn lịch sử.</td>
+            </tr>
+            <tr>
+              <td><code>OrderItemModifiers</code></td>
+              <td><code>Id (uuid PK)</code>, <code>OrderItemId (FK)</code>, <code>ModifierType</code> (Size/Topping), <code>OptionNameSnapshot</code>, <code>PriceDeltaSnapshot</code>, <code>Quantity</code></td>
+              <td>Lưu snapshot giá phụ phí tại thời điểm đặt.</td>
+            </tr>
+            <tr>
+              <td><code>Categories</code> &amp; <code>MenuItems</code></td>
+              <td><code>Id</code>, <code>CategoryId</code>, <code>Name</code>, <code>BasePrice (decimal 18,0)</code>, <code>ImageUrl</code>, <code>SortOrder</code>, <code>IsActive</code>, <code>IsDeleted</code></td>
+              <td>Global query filter <code>!IsDeleted</code> trong EF Core.</td>
+            </tr>
+            <tr>
+              <td><code>MenuOptionGroups</code> &amp; <code>MenuOptions</code></td>
+              <td><code>MenuItemId</code>, <code>GroupType</code> (Size, Topping, Sugar, Ice), <code>IsRequired</code>, <code>MaxSelections</code>, <code>OptionName</code>, <code>PriceDelta</code></td>
+              <td>Ràng buộc check <code>PriceDelta &gt;= 0</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Vouchers</code></td>
+              <td><code>Id</code>, <code>Code (unique)</code>, <code>DiscountType</code>, <code>Value</code>, <code>MaxDiscountAmount</code>, <code>MinOrderAmount</code>, <code>ValidFromUtc</code>, <code>ValidToUtc</code>, <code>MaxUsageCount</code>, <code>UsedCount</code>, <code>RowVersion</code></td>
+              <td><code>RowVersion</code> chống vượt quá <code>MaxUsageCount</code> khi áp đồng thời.</td>
+            </tr>
+            <tr>
+              <td><code>PaymentTransactions</code></td>
+              <td><code>Id</code>, <code>TableSessionId (FK)</code>, <code>Method</code>, <code>Amount</code>, <code>Status</code>, <code>IdempotencyKey</code>, <code>ExternalTransactionId</code>, <code>QrPayload</code>, <code>RawWebhookPayload</code>, <code>PaidAtUtc</code></td>
+              <td>Unique index trên <code>(TableSessionId, IdempotencyKey)</code> và <code>(Method, ExternalTransactionId)</code> để chống xử lý trùng webhook.</td>
+            </tr>
+            <tr>
+              <td><code>StaffAlerts</code></td>
+              <td><code>Id</code>, <code>TableSessionId (FK)</code>, <code>TableId (FK)</code>, <code>AlertType</code>, <code>Status</code>, <code>CreatedAtUtc</code>, <code>AcknowledgedByUserId</code>, <code>AcknowledgedAtUtc</code></td>
+              <td>Index trên <code>(Status, CreatedAtUtc)</code>.</td>
+            </tr>
+            <tr>
+              <td><code>StaffUsers</code> &amp; <code>AuditLogs</code></td>
+              <td><code>StaffUsers</code> (Id, Username, PasswordHash, Role, IsActive); <code>AuditLogs</code> (Id, ActorUserId, Action, EntityType, EntityId, BeforeJson, AfterJson, CreatedAtUtc)</td>
+              <td><code>AuditLogs</code> chỉ thêm mới (append-only), index theo <code>(EntityType, EntityId, CreatedAtUtc)</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="quy-tac-ef">2. Quy ước EF Core 10 &amp; Lưu trữ 2 năm</h2>
+      <ul>
+        <li><strong>Audit tự động:</strong> <code>AuditSaveChangesInterceptor</code> tự động điền <code>CreatedAtUtc/By</code>, <code>UpdatedAtUtc/By</code> bằng <code>TimeProvider</code> và <code>ICurrentUser</code>.</li>
+        <li><strong>Chống N+1 &amp; Read-only:</strong> Các Query đọc menu, danh sách bàn, báo cáo dùng <code>AsNoTracking()</code> và projection <code>Select()</code> thẳng sang DTO.</li>
+        <li><strong>Lưu trữ &gt;= 2 năm:</strong> Với lưu lượng <code>&lt; 1.000 đơn/ngày</code> (~365.000 đơn/năm, ~1 triệu dòng <code>OrderItems</code>/năm), dữ liệu 2 năm rất gọn (&lt; 2 GB), đánh index hợp lý trên <code>CreatedAtUtc</code> và <code>ClosedAtUtc</code> để truy vấn báo cáo tháng/năm ổn định.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

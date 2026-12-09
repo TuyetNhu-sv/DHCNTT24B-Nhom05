@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens (AGENTS.md §21). Components must use these semantic utilities instead of
+ * hard-coded hex values. Dark mode follows the operating system color scheme.
+ */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-brand-50: #f7f4ed;
+  --color-brand-100: #ece4d4;
+  --color-brand-200: #d9c9ab;
+  --color-brand-300: #c2a97e;
+  --color-brand-400: #ab8a58;
+  --color-brand-500: #95703f;
+  --color-brand-600: #7d5a30;
+  --color-brand-700: #644727;
+  --color-brand-800: #4e371f;
+  --color-brand-900: #3a2918;
+
+  --color-ink: #1f2421;
+  --color-ink-muted: #5d665f;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f2ea;
+  --color-line: #e3ded2;
+
+  --radius-card: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #eef1ec;
+    --color-ink-muted: #a8b1a9;
+    --color-surface: #111614;
+    --color-surface-muted: #1a211d;
+    --color-line: #2f3a33;
+    --color-brand-700: #d6b98b;
+    --color-brand-800: #e5cfa9;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-brand-600 outline-2 outline-offset-2;
+  }
+}

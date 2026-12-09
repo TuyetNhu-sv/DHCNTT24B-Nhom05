@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tổng quan · CafeHub chuẩn bị lát cắt</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Chuẩn bị triển khai · CafeHub</div>
+        <h1>Tổng quan chuẩn bị lát cắt</h1>
+        <p class="dau-trang__phu">Mục tiêu: chạy được toàn bộ hệ thống hiện có (US-01) và chuẩn bị sẵn nền tảng để làm tiếp các lát cắt M2-M5 theo spec gốc.</p>
+        <div class="dau-trang__meta">
+          <span><strong>Cập nhật:</strong> 09/12/2026</span>
+          <span><strong>Repo/hệ thống liên quan:</strong> <code>C:\Users\BD\orca\projects\CFHub</code> (.NET 10 + React/Vite + PostgreSQL local)</span>
+          <span><strong>Trạng thái:</strong> US-01 chạy local được; M2-M5 chưa code</span>
+          <span><strong>Lịch sử quyết định:</strong> Làm tuần tự theo lát cắt; mỗi lát chỉ gồm đúng phạm vi US của lát đó. Không chạy migration lên DB dùng chung. Không thêm thư viện.</span>
+        </div>
+      </header>
+
+      <div class="the the--canh-bao">
+        <h3>Kết luận nhanh</h3>
+        <p><strong>Có thể chạy hệ thống ngay bây giờ</strong> ở mức hiện có: US-01 (quét QR mở/tham gia phiên bàn, xem menu). <strong>Chưa phải full tính năng</strong> vì US-02..US-07 (và US-08/US-09 ngoài phạm vi MVP giai đoạn 1) chưa triển khai.</p>
+        <p>Để làm tiếp lát cắt: dùng DB local đã migrate (<code>cafehub_us01</code>), giữ contract US-01 ổn định, làm tuần tự <strong>M2 → M3 → M4 → M5</strong> (xem <a href="lo-trinh-lat-cat.html">Lộ trình M2-M5</a>). Mỗi lát phải có migration riêng (nếu đổi DB), test, smoke thật và qua cổng chất lượng.</p>
+        <p><strong>Ngoài phạm vi tài liệu này:</strong> không code US-02..US-09, không đổi schema/DB dùng chung, không commit/push, không thêm thư viện.</p>
+      </div>
+
+      <h2 id="da-co">Đã có sẵn (baseline US-01)</h2>
+      <ul>
+        <li>Backend .NET 10 + EF Core + PostgreSQL: API public <code>POST /api/v1/public/tables/{tableCode}/enter</code>, <code>GET /api/v1/public/sessions/current</code>, <code>GET /api/v1/public/menu</code>.</li>
+        <li>Migration <code>InitialCreate</code> đã tạo; seed 10 bàn <code>B01..B10</code> và menu mẫu (4 danh mục, 6 món).</li>
+        <li>Frontend React/Vite/TS: route <code>/t/:tableCode</code>, token lưu <code>sessionStorage</code>, có loading/error/empty/phiên kết thúc.</li>
+        <li>DB local đã tạo để smoke: <code>cafehub_us01</code> (PostgreSQL 17 local). Migration đã apply local vào DB này.</li>
+        <li>Quality gates §26 gần nhất: <code>dotnet build -warnaserror</code>, <code>dotnet test</code>, <code>dotnet format --verify-no-changes</code>, <code>pnpm lint</code>, <code>pnpm typecheck</code>, <code>pnpm test</code>, <code>pnpm build</code> đều PASS (1 test integration PostgreSQL skip khi Docker tắt).</li>
+      </ul>
+
+      <h2 id="can-chuan-bi">Cần chuẩn bị trước khi cắt M2</h2>
+      <ol class="buoc">
+        <li>Chạy được API + frontend local theo <a href="hien-trang.html">Hướng dẫn chạy</a> và smoke <code>/t/B01</code>.</li>
+        <li>Chốt quy ước làm việc: 1 lát = DB + API + UI + test + smoke + cổng chất lượng.</li>
+        <li>Cấu hình local bằng biến môi trường/user-secrets; không commit secret hay password.</li>
+        <li>Đọc spec gốc trước khi code lát mới: <a href="../2026-12-07-cafehub-goi-mon-qr-tai-ban/lo-trinh.html">lộ trình</a>, <a href="../2026-12-07-cafehub-goi-mon-qr-tai-ban/yeu-cau.html">yêu cầu</a>, <a href="../2026-12-07-cafehub-goi-mon-qr-tai-ban/thiet-ke-api.html">API</a>, <a href="../2026-12-07-cafehub-goi-mon-qr-tai-ban/thiet-ke-du-lieu.html">dữ liệu</a>.</li>
+      </ol>
+
+      <div class="hop-ghi">
+        <strong>Ghi chú quan trọng:</strong> <code>appsettings.Development.json</code> mặc định trỏ <code>Database=cafehub;Username=cafehub;Password=cafehub_dev</code>. DB local đã migrate để chạy thật hiện là <code>cafehub_us01</code>. Khi chạy local phải set <code>ConnectionStrings__Postgres</code> trỏ đúng DB đã migrate.
+      </div>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

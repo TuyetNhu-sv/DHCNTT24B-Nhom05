@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Thiết kế API · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Thiết kế API và Real-time Hub</h1>
+        <p class="dau-trang__phu">Hợp đồng REST API (/api/v1), chuẩn lỗi RFC 9457 ProblemDetails và sự kiện SignalR.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận hợp đồng giao tiếp</h3>
+        <p>Toàn bộ REST endpoint đặt dưới tiền tố <code>/api/v1</code>. Endpoint cho nhân viên/quản trị mặc định bắt buộc JWT (<code>[Authorize(Policy = ...)]</code>); endpoint công khai cho khách tại bàn xác thực quyền sở hữu phiên qua header <code>X-Table-Session-Token</code>. Mọi lỗi trả về định dạng <strong>RFC 9457 ProblemDetails</strong> kèm mã lỗi nghiệp vụ ổn định để frontend ánh xạ.</p>
+      </div>
+
+      <h2 id="nhom-khach-qr">1. Endpoint Khách tại bàn (Public + Session Token)</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Method &amp; Route</th>
+              <th>Mục đích</th>
+              <th>Header / Ràng buộc</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>POST /api/v1/public/tables/{tableCode}/enter</code></td>
+              <td>Quét QR bàn: trả về <code>TableSession</code> đang <code>Open</code> hoặc tự mở phiên mới kèm <code>sessionToken</code>.</td>
+              <td><code>[AllowAnonymous]</code>, rate-limit theo IP.</td>
+            </tr>
+            <tr>
+              <td><code>GET /api/v1/public/menu</code></td>
+              <td>Lấy danh mục, món đang bán, nhóm Size/Topping/Đường/Đá.</td>
+              <td><code>[AllowAnonymous]</code>, hỗ trợ cache ngắn.</td>
+            </tr>
+            <tr>
+              <td><code>GET /api/v1/public/sessions/current</code></td>
+              <td>Xem chi tiết phiên bàn hiện tại, các đơn đã gọi, tạm tính, mã giảm giá đang áp.</td>
+              <td>Bắt buộc <code>X-Table-Session-Token</code>; trả <code>410 Gone</code> nếu phiên đã <code>Closed</code>.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/public/sessions/current/orders</code></td>
+              <td>Gửi một lượt đơn mới trong phiên bàn.</td>
+              <td>Bắt buộc <code>X-Table-Session-Token</code>, <code>Idempotency-Key</code>.</td>
+            </tr>
+            <tr>
+              <td><code>PUT /api/v1/public/sessions/current/orders/{orderId}</code></td>
+              <td>Sửa món/tùy chọn/số lượng khi đơn còn <code>Pending</code>.</td>
+              <td><code>X-Table-Session-Token</code> + <code>rowVersion</code>; trả <code>409</code> nếu đã sang <code>Preparing</code>.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/public/sessions/current/orders/{orderId}/cancel</code></td>
+              <td>Khách hủy đơn khi còn <code>Pending</code>.</td>
+              <td><code>X-Table-Session-Token</code> + <code>rowVersion</code>; trả <code>409</code> nếu đã sang <code>Preparing</code>.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/public/sessions/current/alerts</code></td>
+              <td>Gọi nhân viên / Xin đồ / Yêu cầu tính tiền mặt.</td>
+              <td><code>X-Table-Session-Token</code>; cooldown 30s/loại yêu cầu.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/public/sessions/current/voucher</code></td>
+              <td>Áp thử / gắn 1 mã giảm giá cho phiên bàn.</td>
+              <td><code>X-Table-Session-Token</code>; thay thế mã cũ nếu có.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/public/sessions/current/payments</code></td>
+              <td>Khởi tạo thanh toán online (<code>VietQR</code>, hoặc adapter <code>MoMo</code>/<code>ZaloPay</code>/<code>ShopeePayLater</code>).</td>
+              <td><code>X-Table-Session-Token</code>, <code>Idempotency-Key</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Ví dụ Payload Đặt đơn &amp; Response</h3>
+      <pre><code>// POST /api/v1/public/sessions/current/orders
+{
+  "customerLabel": "Minh",
+  "items": [
+    {
+      "menuItemId": "3f9a1c20-...",
+      "quantity": 2,
+      "sizeOptionId": "a12b...",
+      "toppingSelections": [
+        { "optionId": "b34c...", "quantity": 1 },
+        { "optionId": "c56d...", "quantity": 1 }
+      ],
+      "sugarLevel": "70%",
+      "iceLevel": "Ít đá",
+      "note": "Để đá riêng"
+    }
+  ]
+}
+
+// 201 Created
+{
+  "orderId": "8d12e4...",
+  "orderNumber": "ORD-20261207-0042",
+  "status": "Pending",
+  "totalAmount": 122000,
+  "rowVersion": "AAAAAAAAB9E="
+}</code></pre>
+
+      <h2 id="nhom-nhan-vien">2. Endpoint Pha chế, Thu ngân và Quản trị viên</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Method &amp; Route</th>
+              <th>Policy quyền</th>
+              <th>Chức năng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>POST /api/v1/auth/login</code> · <code>/refresh</code> · <code>/logout</code></td>
+              <td>Public / Auth</td>
+              <td>Đăng nhập JWT cho nhân viên, làm mới token (refresh token HttpOnly cookie).</td>
+            </tr>
+            <tr>
+              <td><code>GET /api/v1/kitchen/orders</code></td>
+              <td><code>BaristaOrCashier</code></td>
+              <td>Danh sách đơn đang chờ (<code>Pending</code>, <code>Preparing</code>, <code>Served</code> gần nhất).</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/kitchen/orders/{id}/start</code></td>
+              <td><code>BaristaOrCashier</code></td>
+              <td>Chuyển <code>Pending → Preparing</code> (khóa sửa/hủy phía khách), kiểm tra <code>rowVersion</code>.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/kitchen/orders/{id}/serve</code></td>
+              <td><code>BaristaOrCashier</code></td>
+              <td>Chuyển <code>Preparing → Served</code>.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/kitchen/orders/{id}/cancel</code></td>
+              <td><code>BaristaOrCashier</code></td>
+              <td>Hủy đơn <code>Pending</code> kèm lý do bắt buộc.</td>
+            </tr>
+            <tr>
+              <td><code>GET /api/v1/cashier/tables</code></td>
+              <td><code>CashierOrAdmin</code></td>
+              <td>Sơ đồ bàn kèm trạng thái phiên đang mở, tổng tiền tạm tính, cảnh báo chưa xử lý.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/cashier/sessions/{id}/move</code></td>
+              <td><code>CashierOrAdmin</code></td>
+              <td>Chuyển phiên bàn sang bàn trống khác (<code>targetTableId</code>).</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/cashier/sessions/{id}/merge</code></td>
+              <td><code>CashierOrAdmin</code></td>
+              <td>Gộp toàn bộ đơn của phiên nguồn vào phiên đích (<code>targetSessionId</code>).</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/cashier/sessions/{id}/pay-cash</code></td>
+              <td><code>CashierOrAdmin</code></td>
+              <td>Xác nhận thu tiền mặt và đóng phiên bàn (<code>Closed</code>), trả dữ liệu in hóa đơn.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/cashier/alerts/{id}/acknowledge</code></td>
+              <td><code>CashierOrAdmin</code></td>
+              <td>Xác nhận đã xử lý yêu cầu gọi nhân viên / tính tiền.</td>
+            </tr>
+            <tr>
+              <td><code>POST /api/v1/webhooks/payments/{provider}</code></td>
+              <td>Webhook Signature</td>
+              <td>Nhận kết quả giao dịch từ <code>vietqr</code> (PayOS/Casso), <code>momo</code>, <code>zalopay</code>, <code>shopeepay</code>; đối chiếu chữ ký HMAC và chốt phiên tự động.</td>
+            </tr>
+            <tr>
+              <td><code>CRUD /api/v1/admin/categories</code> · <code>menu-items</code> · <code>tables</code> · <code>vouchers</code> · <code>users</code></td>
+              <td><code>AdminOnly</code></td>
+              <td>Quản lý danh mục, món &amp; tùy chọn, bàn &amp; xoay mã QR, mã giảm giá, nhân viên.</td>
+            </tr>
+            <tr>
+              <td><code>GET /api/v1/admin/reports/revenue</code> · <code>/audit-logs</code></td>
+              <td><code>AdminOnly</code></td>
+              <td>Báo cáo doanh thu phân trang và tra cứu Audit Log.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="chuan-loi">3. Chuẩn lỗi RFC 9457 ProblemDetails</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>HTTP Status</th>
+              <th>Mã lỗi tiêu biểu (<code>code</code>)</th>
+              <th>Tình huống phát sinh</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>400 Bad Request</code></td>
+              <td><code>validation.failed</code></td>
+              <td>Thiếu Size bắt buộc, số lượng &lt;= 0, vượt giới hạn topping, payload sai.</td>
+            </tr>
+            <tr>
+              <td><code>401 / 403</code></td>
+              <td><code>auth.unauthorized</code> · <code>auth.forbidden</code></td>
+              <td>JWT hết hạn hoặc sai role thực hiện thao tác quản trị/pha chế.</td>
+            </tr>
+            <tr>
+              <td><code>404 Not Found</code></td>
+              <td><code>table.not_found</code> · <code>order.not_found</code></td>
+              <td>Mã bàn QR không tồn tại hoặc không tìm thấy đơn.</td>
+            </tr>
+            <tr>
+              <td><code>409 Conflict</code></td>
+              <td><code>order.locked_in_preparation</code> · <code>concurrency.conflict</code></td>
+              <td>Khách bấm sửa/hủy sau khi Pha chế đã bấm <code>Preparing</code>; hoặc <code>RowVersion</code> cũ.</td>
+            </tr>
+            <tr>
+              <td><code>410 Gone</code></td>
+              <td><code>session.closed</code></td>
+              <td>Token phiên bàn đã hết hạn do bàn vừa thanh toán xong hoặc đã gộp bàn.</td>
+            </tr>
+            <tr>
+              <td><code>500 Internal Server Error</code></td>
+              <td><code>server.unexpected_error</code></td>
+              <td>Lỗi không lường trước (chỉ trả <code>traceId</code>, không lộ stack trace hay SQL).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="signalr-hub">4. Sự kiện Real-time qua SignalR (<code>/hubs/cafehub</code>)</h2>
+      <ul>
+        <li><strong>Group <code>session:{tableSessionId}</code></strong> (Khách tại bàn): nhận <code>OrderCreated</code>, <code>OrderStatusUpdated</code>, <code>SessionMoved</code>, <code>SessionClosed</code> (tự khóa màn hình &amp; báo hết hạn mã bàn).</li>
+        <li><strong>Group <code>kitchen</code></strong> (Pha chế): nhận <code>OrderCreated</code>, <code>OrderUpdated</code>, <code>OrderCancelled</code>, <code>OrderStatusUpdated</code>.</li>
+        <li><strong>Group <code>cashier</code></strong> (Thu ngân/Phục vụ): nhận tất cả sự kiện bàn/đơn, <code>StaffAlertCreated</code>, <code>StaffAlertAcknowledged</code>, <code>PaymentSucceeded</code>.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

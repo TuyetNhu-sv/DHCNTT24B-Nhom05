@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tiêu chí nghiệm thu · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Tiêu chí nghiệm thu (Acceptance Checklist)</h1>
+        <p class="dau-trang__phu">Danh sách kiểm chứng Đúng/Sai rõ ràng cho nghiệp vụ, bảo mật và cổng chất lượng kỹ thuật.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận nghiệm thu</h3>
+        <p>Hệ thống chỉ được coi là đạt khi <strong>100% tiêu chí nghiệp vụ (AC-01 đến AC-12)</strong> đều chạy thông suốt trên dữ liệu thật (Integration + E2E) và <strong>toàn bộ cổng chất lượng tại AGENTS.md §26</strong> xanh không cảnh báo.</p>
+      </div>
+
+      <h2 id="tieu-chi-nghiep-vu">1. Tiêu chí nghiệm thu nghiệp vụ</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã</th>
+              <th>Tiêu chí kiểm chứng (Pass / Fail)</th>
+              <th>Mức kiểm thử</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AC-01</code></td>
+              <td>Quét QR bàn trống mở đúng 1 <code>TableSession</code> trạng thái <code>Open</code> không cần đăng nhập; người thứ hai quét cùng bàn vào chung phiên.</td>
+              <td>Integration + E2E</td>
+            </tr>
+            <tr>
+              <td><code>AC-02</code></td>
+              <td>Chọn Size bắt buộc, nhiều Topping cộng tiền, Đường/Đá 0đ và ghi chú; đơn giá và thành tiền cộng dồn khớp 100% giữa UI và server.</td>
+              <td>Unit + Integration</td>
+            </tr>
+            <tr>
+              <td><code>AC-03</code></td>
+              <td>Sau khi Admin tăng giá món hoặc xóa mềm món trong menu, các đơn đã đặt trước đó vẫn giữ nguyên giá và tên snapshot lúc đặt.</td>
+              <td>Integration</td>
+            </tr>
+            <tr>
+              <td><code>AC-04</code></td>
+              <td>Đơn ở trạng thái <code>Pending</code> cho phép khách sửa và hủy; ngay khi Pha chế chuyển sang <code>Preparing</code>, nút sửa/hủy biến mất &lt; 2s và API sửa/hủy trả <code>409 Conflict</code>.</td>
+              <td>Integration + E2E</td>
+            </tr>
+            <tr>
+              <td><code>AC-05</code></td>
+              <td>Hai request đồng thời (khách hủy đơn và Pha chế bắt đầu pha) chỉ có đúng 1 request thành công; dữ liệu DB không bị sai trạng thái.</td>
+              <td>Integration (Concurrency)</td>
+            </tr>
+            <tr>
+              <td><code>AC-06</code></td>
+              <td>Khách gửi yêu cầu <em>Gọi nhân viên / Yêu cầu tính tiền</em>, màn hình Thu ngân nhận thông báo trong &lt; 2s và xác nhận xử lý được; spam liên tục dưới 30s bị chặn.</td>
+              <td>Integration + E2E</td>
+            </tr>
+            <tr>
+              <td><code>AC-07</code></td>
+              <td>Thu ngân chuyển bàn từ <code>Bàn A → Bàn B</code> giữ nguyên toàn bộ đơn; gộp bàn <code>Bàn B → Bàn A</code> gộp đủ đơn và đóng phiên nguồn (<code>Merged</code>).</td>
+              <td>Integration</td>
+            </tr>
+            <tr>
+              <td><code>AC-08</code></td>
+              <td>Mỗi phiên bàn chỉ áp được tối đa 1 mã giảm giá; mã hết hạn, hết lượt hoặc chưa đủ giá trị tối thiểu bị từ chối bằng ProblemDetails rõ ràng.</td>
+              <td>Unit + Integration</td>
+            </tr>
+            <tr>
+              <td><code>AC-09</code></td>
+              <td>Thanh toán tiền mặt tại quầy hoặc nhận webhook VietQR hợp lệ chốt toàn bộ đơn sang <code>Paid</code>, đóng phiên bàn (<code>Closed</code>), và mọi API gọi thêm/sửa bằng token phiên cũ trả <code>410 Gone</code>.</td>
+              <td>Integration + E2E</td>
+            </tr>
+            <tr>
+              <td><code>AC-10</code></td>
+              <td>Gửi cùng webhook VietQR 2 lần liên tiếp không tạo giao dịch trùng và không báo lỗi 500 (idempotent).</td>
+              <td>Integration</td>
+            </tr>
+            <tr>
+              <td><code>AC-11</code></td>
+              <td>Khách ẩn danh gọi endpoint của Pha chế/Thu ngân/Admin nhận <code>401</code>; Pha chế gọi endpoint Admin nhận <code>403</code>.</td>
+              <td>WebApi Integration</td>
+            </tr>
+            <tr>
+              <td><code>AC-12</code></td>
+              <td>Mọi hành động đổi trạng thái đơn, hủy đơn, thanh toán, chuyển/gộp bàn, sửa giá/mã giảm giá đều có bản ghi trong <code>AuditLogs</code>.</td>
+              <td>Integration</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="cong-chat-luong">2. Cổng chất lượng kỹ thuật (AGENTS.md §26)</h2>
+      <ul>
+        <li><strong>Kiến trúc:</strong> Architecture tests xác nhận <code>Domain</code> không tham chiếu EF/MediatR/Web; <code>Application</code> không tham chiếu Infrastructure/WebApi.</li>
+        <li><strong>Backend:</strong> <code>dotnet build -warnaserror</code>, <code>dotnet test</code>, <code>dotnet format --verify-no-changes</code> đều xanh 100%.</li>
+        <li><strong>Frontend:</strong> <code>pnpm lint</code>, <code>pnpm typecheck</code>, <code>pnpm test</code>, <code>pnpm build</code> đều xanh 100%; không có <code>any</code>.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Lộ trình và phân rã việc · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Lộ trình triển khai theo lát dọc</h1>
+        <p class="dau-trang__phu">Phân rã US-01…US-07 thành 5 lát dọc đi trọn DB → API → UI, kèm thứ tự, phụ thuộc và ước lượng cho 1 kỹ sư full-stack.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận lộ trình</h3>
+        <p><strong>7 user story (US-01…US-07) gộp thành 5 lát dọc</strong>, làm tuần tự bởi <strong>1 kỹ sư full-stack</strong>, tổng <strong>14,5 ngày công</strong> (khoảng 3 tuần), đã gồm unit + integration test. <strong>M1 (US-01) là tracer bullet</strong>: dựng solution, migration đầu tiên, ProblemDetails và khung React — mọi lát sau lặp lại đúng khuôn đó. Một lát chỉ được coi là xong khi qua cổng chất lượng mục 26 và Definition of Done mục 28 của <code>AGENTS.md</code>.</p>
+      </div>
+
+      <h2 id="nguyen-tac-cat-lat">1. Nguyên tắc cắt lát</h2>
+      <p>Mỗi lát là một <strong>lát dọc theo user story</strong>: đi từ bảng DB → endpoint API → màn hình UI → test, để cuối lát có một luồng chạy được thật, không phải "xong tầng". Vì chỉ có 1 dev, các lát <strong>tuần tự</strong>; trong cùng một lát vẫn có thể đan xen backend/frontend (dựng type từ OpenAPI + MSW trước khi API xong).</p>
+
+      <p><strong>Vì sao gộp 7 US thành 5 lát:</strong></p>
+      <ul>
+        <li><strong>US-02 + US-03</strong> dùng chung aggregate <code>Order</code> và cùng một màn giỏ/đơn; tách ra sẽ phải sửa lại handler, DTO và UI hai lần.</li>
+        <li><strong>US-06 + US-04</strong> dùng chung SignalR hub, staff auth và staff shell; alert chỉ là thêm một loại sự kiện và một panel.</li>
+        <li>Ba lát còn lại (<strong>US-01</strong>, <strong>US-07</strong>, <strong>US-05</strong>) đã đủ nhỏ, tách riêng dễ review.</li>
+      </ul>
+
+      <p><strong>Khuôn lặp lại cho mọi lát</strong> (theo mục 25 của <code>AGENTS.md</code>):</p>
+      <ol class="buoc">
+        <li><strong>Chốt hợp đồng trước:</strong> route, DTO, mã lỗi, màn hình và query key. Backend và frontend cùng đọc một bảng.</li>
+        <li><strong>DB:</strong> entity + value object → <code>IEntityTypeConfiguration&lt;T&gt;</code> → một migration có tên nghĩa → xem lại SQL sinh ra.</li>
+        <li><strong>API:</strong> Command/Query + Validator + Handler → endpoint mỏng (bind → <code>ISender.Send</code> → map HTTP) → test.</li>
+        <li><strong>UI:</strong> type sinh từ OpenAPI → <code>features/*/api</code> + hook TanStack Query → component → trang, xử lý đủ loading / error / empty.</li>
+      </ol>
+
+      <div class="hop-ghi">
+        <strong>Giả định ước lượng:</strong> 1 kỹ sư full-stack quen stack, ngày công 8 giờ, đã gồm unit + integration test và tự chạy thử luồng chính/luỗi; <em>không</em> gồm thời gian chờ review, nghỉ phép hay thay đổi yêu cầu. Buffer 15% được tính riêng ở mục 5.
+      </div>
+
+      <h2 id="bang-lat-doc">2. Bảng phân rã 5 lát dọc</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Lát</th>
+              <th>US</th>
+              <th>DB (bảng / migration)</th>
+              <th>API</th>
+              <th>UI</th>
+              <th>Phụ thuộc</th>
+              <th>Ước lượng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>M1</strong><br>Tracer bullet</td>
+              <td>US-01</td>
+              <td><code>DiningTables</code> (seed 10 bàn), <code>TableSessions</code> + unique filtered <code>(TableId) WHERE Status = 'Open'</code>, unique <code>SessionTokenHash</code>; migration <code>InitialCreate</code>; seed <code>Categories</code>, <code>MenuItems</code>, <code>MenuOptionGroups</code>, <code>MenuOptions</code> tối thiểu.</td>
+              <td><code>POST /api/v1/public/tables/{tableCode}/enter</code><br><code>GET /api/v1/public/sessions/current</code><br><code>GET /api/v1/public/menu</code><br>Token qua header <code>X-Table-Session-Token</code>; 404, 410.</td>
+              <td>Route <code>/t/:tableCode</code> → menu mobile + header bàn; màn "phiên đã kết thúc" (tĩnh, M5 nối vào); skeleton Vite + TS + Tailwind + Query + Router.</td>
+              <td>Q-01 (chọn DB)</td>
+              <td><strong>2,5 ngày</strong></td>
+            </tr>
+            <tr>
+              <td><strong>M2</strong></td>
+              <td>US-02<br>+ US-03</td>
+              <td><code>Orders</code> (+ <code>RowVersion</code>, <code>CancelReason</code>, <code>PreparingAtUtc</code>, <code>ServedAtUtc</code>), <code>OrderItems</code>, <code>OrderItemModifiers</code>, <code>OrderNumberCounters</code>; check <code>Quantity &gt; 0</code>, giá <code>&gt;= 0</code>; index <code>(TableSessionId, CreatedAtUtc)</code>, <code>(Status, CreatedAtUtc)</code>.</td>
+              <td><code>POST /public/sessions/current/orders</code> (<code>Idempotency-Key</code>)<br><code>PUT …/orders/{id}</code><br><code>POST …/orders/{id}/cancel</code><br>409 <code>order.locked_in_preparation</code>, <code>concurrency.conflict</code>; tổng tiền trong <code>GET session</code>.</td>
+              <td>Chi tiết món + chọn Size/Topping/Đường-Đá/Ghi chú/Số lượng, giỏ cục bộ, gửi đơn; nút Sửa/Hủy chỉ khi <code>Pending</code>; bắt 409 → toast + refetch.</td>
+              <td>M1</td>
+              <td><strong>3,5 ngày</strong></td>
+            </tr>
+            <tr>
+              <td><strong>M3</strong></td>
+              <td>US-06<br>+ US-04</td>
+              <td><code>StaffUsers</code>, <code>RefreshTokens</code>, <code>StaffAlerts</code> + index cooldown <code>(TableSessionId, AlertType, CreatedAtUtc)</code>; timestamp pha chế trên <code>Orders</code>.</td>
+              <td>Auth: <code>POST /auth/login|refresh</code>, <code>GET /auth/me</code><br>Bếp: <code>GET /kitchen/orders</code>, <code>POST …/start|serve|cancel</code><br>Alert: <code>POST /public/sessions/current/alerts</code> (429 + <code>retryAfterSeconds</code>), <code>GET /cashier/alerts</code>, <code>POST …/acknowledge</code><br>Hub <code>/hubs/cafehub</code>.</td>
+              <td>Login + shell theo role; Kitchen board realtime, modal hủy kèm lý do; nút nhanh phía khách + đếm ngược 30s; panel thu ngân có âm báo + ack; reconnect → resync.</td>
+              <td>M2</td>
+              <td><strong>4,5 ngày</strong></td>
+            </tr>
+            <tr>
+              <td><strong>M4</strong></td>
+              <td>US-07</td>
+              <td><code>TableSessions.MergedIntoSessionId</code> self-FK (<code>Restrict</code>); giao dịch chuyển/gộp; không bảng mới.</td>
+              <td><code>GET /cashier/tables</code><br><code>GET /cashier/sessions/{id}</code><br><code>POST …/move</code><br><code>POST …/merge</code><br>409 <code>table.target_occupied</code>.</td>
+              <td>Sơ đồ bàn dạng lưới (trống / đang mở / có alert), drawer phiên, dialog chuyển/gộp có xác nhận, cập nhật realtime.</td>
+              <td>M3</td>
+              <td><strong>2,5 ngày</strong></td>
+            </tr>
+            <tr>
+              <td><strong>M5</strong></td>
+              <td>US-05</td>
+              <td><code>TableSessions.ClosedAtUtc</code>, <code>PayableAmountAtClose</code>; thu hồi token phiên; settlement tối thiểu.</td>
+              <td><code>POST /cashier/sessions/{id}/close</code> (thu tiền mặt); mọi endpoint khách trả 410 <code>session.closed</code>; event <code>SessionClosed</code>.</td>
+              <td>Màn "Phiên bàn đã kết thúc — Cảm ơn quý khách" + tóm tắt; nút đóng phiên trong drawer của M4; ẩn nút gọi món.</td>
+              <td>M2, M3, M4</td>
+              <td><strong>1,5 ngày</strong></td>
+            </tr>
+            <tr>
+              <td colspan="6"><strong>Tổng</strong></td>
+              <td><strong>14,5 ngày</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="so-do-phu-thuoc">3. Thứ tự và phụ thuộc</h2>
+      <div class="so-do-boc">
+        <svg viewBox="0 0 900 300" width="900" height="300" role="img" aria-label="Sơ đồ phụ thuộc 5 lát dọc M1 đến M5" style="min-width: 900px" font-family="sans-serif">
+          <title>Phụ thuộc giữa 5 lát dọc</title>
+          <desc>M1 US-01 là tracer bullet, nối tuần tự M2, M3, M4, M5. M2 và M3 có phụ thuộc dữ liệu và sự kiện vào M5.</desc>
+          <defs>
+            <marker id="lt-mui-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+            </marker>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-width="1.6" font-family="sans-serif" font-size="12">
+            <rect x="15" y="140" width="150" height="70" rx="10" fill="var(--new-bg)" stroke="var(--new)"/>
+            <text x="90" y="167" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700" font-size="13">M1 · US-01</text>
+            <text x="90" y="187" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Phiên bàn &amp; menu</text>
+
+            <rect x="190" y="140" width="150" height="70" rx="10" fill="var(--info-bg)" stroke="var(--info)"/>
+            <text x="265" y="167" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700" font-size="13">M2 · US-02+03</text>
+            <text x="265" y="187" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Gọi món &amp; khóa đơn</text>
+
+            <rect x="365" y="140" width="150" height="70" rx="10" fill="var(--accent-bg)" stroke="var(--accent)"/>
+            <text x="440" y="167" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700" font-size="13">M3 · US-06+04</text>
+            <text x="440" y="187" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Bếp realtime &amp; alert</text>
+
+            <rect x="540" y="140" width="150" height="70" rx="10" fill="var(--warn-bg)" stroke="var(--warn)"/>
+            <text x="615" y="167" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700" font-size="13">M4 · US-07</text>
+            <text x="615" y="187" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Sơ đồ bàn, chuyển/gộp</text>
+
+            <rect x="715" y="140" width="150" height="70" rx="10" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="790" y="167" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700" font-size="13">M5 · US-05</text>
+            <text x="790" y="187" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Đóng phiên &amp; 410</text>
+
+            <text x="90" y="232" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">2,5 ngày</text>
+            <text x="265" y="232" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">3,5 ngày</text>
+            <text x="440" y="232" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">4,5 ngày</text>
+            <text x="615" y="232" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">2,5 ngày</text>
+            <text x="790" y="232" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">1,5 ngày</text>
+
+            <line x1="165" y1="175" x2="187" y2="175" marker-end="url(#lt-mui-1)"/>
+            <line x1="340" y1="175" x2="362" y2="175" marker-end="url(#lt-mui-1)"/>
+            <line x1="515" y1="175" x2="537" y2="175" marker-end="url(#lt-mui-1)"/>
+            <line x1="690" y1="175" x2="712" y2="175" marker-end="url(#lt-mui-1)"/>
+
+            <path d="M 265 140 L 265 95 L 790 95 L 790 138" stroke-dasharray="5,4" marker-end="url(#lt-mui-1)"/>
+            <text x="522" y="88" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="10.5">tổng tiền phiên</text>
+
+            <path d="M 440 140 L 440 68 L 832 68 L 832 138" stroke-dasharray="5,4" marker-end="url(#lt-mui-1)"/>
+            <text x="624" y="61" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="10.5">SessionClosed + 410</text>
+
+            <text x="450" y="278" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Nét liền: thứ tự triển khai · Nét đứt: phụ thuộc dữ liệu / sự kiện · 1 dev nên không chạy song song</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Lát</th>
+              <th>Cần trước</th>
+              <th>Vì sao chặn</th>
+              <th>Trong lát có thể đan xen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>M1</strong></td>
+              <td>—</td>
+              <td>Lát đầu, dựng toàn bộ nền: solution, migration, CI, FE shell.</td>
+              <td>Không. Nếu chưa chốt Q-01 thì chỉ dựng skeleton + UI tĩnh.</td>
+            </tr>
+            <tr>
+              <td><strong>M2</strong></td>
+              <td>M1</td>
+              <td>Cần <code>TableSession</code> đang mở, token phiên và danh mục món đọc được để gắn đơn.</td>
+              <td>Dựng type từ OpenAPI + form/màn giỏ bằng MSW trong khi hoàn thiện handler.</td>
+            </tr>
+            <tr>
+              <td><strong>M3</strong></td>
+              <td>M2</td>
+              <td><code>Pending → Preparing</code> chính là điều kiện khóa sửa/hủy; alert cần staff shell và hub.</td>
+              <td>Kitchen board và panel alert dùng chung hub, có thể làm UI song song.</td>
+            </tr>
+            <tr>
+              <td><strong>M4</strong></td>
+              <td>M3</td>
+              <td>Cần đăng nhập nhân viên, hub và danh sách phiên/đơn để vẽ sơ đồ bàn.</td>
+              <td>Dialog chuyển/gộp làm trước bằng dữ liệu MSW.</td>
+            </tr>
+            <tr>
+              <td><strong>M5</strong></td>
+              <td>M2, M3, M4</td>
+              <td>Cần tổng tiền phiên (M2), event hub (M3) và drawer phiên để đặt nút đóng (M4).</td>
+              <td>Backend <code>close</code> + test 410 làm trước, UI màn kết thúc ghép sau.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="chi-tiet-lat">4. Chi tiết từng lát</h2>
+
+      <h3 id="lat-1">M1 · US-01 — Tracer bullet: quét QR mở hoặc tham gia phiên bàn (2,5 ngày)</h3>
+      <p><strong>Kết quả nghiệm thu:</strong> khách quét QR bàn trống → có phiên <code>Open</code> + token; người thứ hai quét cùng QR → vào chung phiên; menu hiển thị đúng bàn, không cần đăng nhập.</p>
+      <ol class="buoc">
+        <li><strong>DB.</strong> <code>DiningTables</code> (Id, Code, Name, Area, IsDeleted) + seed 10 bàn; <code>TableSessions</code> (Id, TableId FK, SessionTokenHash unique, Status, OpenedAtUtc, ClosedAtUtc, RowVersion) + <strong>partial unique index</strong> <code>(TableId) WHERE Status = 'Open'</code>; migration <code>InitialCreate</code>; seed danh mục + 5–6 món đủ Size/Topping/Đường-Đá (vì US-09 ngoài phạm vi).</li>
+        <li><strong>API.</strong> <code>POST /public/tables/{tableCode}/enter</code> tạo-hoặc-tham-gia, trả <code>sessionId</code>, <code>sessionToken</code>, <code>expiresAtUtc</code>, <code>isNewSession</code>; <code>GET /public/sessions/current</code>; <code>GET /public/menu</code>. Token qua header <code>X-Table-Session-Token</code>; 404 <code>table.not_found</code>, 410 <code>session.closed</code>; rate limit cho <code>enter</code>.</li>
+        <li><strong>UI.</strong> Route <code>/t/:tableCode</code> → gọi <code>enter</code>, giữ token trong bộ nhớ/sessionStorage (ghi rõ rủi ro XSS), menu mobile + header "Bàn 05"; màn kết thúc phiên dựng tĩnh; axios instance + chuẩn hóa ProblemDetails + TanStack Query.</li>
+        <li><strong>Test &amp; bàn giao.</strong> Integration: 2 request <code>enter</code> đồng thời cùng bàn → 1 phiên, 1 join (unique index chứng minh); WebApi: 404/410; UI smoke mở được menu. Chạy <code>dotnet build -warnaserror</code>, <code>dotnet test</code>, <code>pnpm typecheck</code>.</li>
+      </ol>
+      <div class="hop-ghi"><strong>Rủi ro:</strong> Q-01 chưa chốt DB thì migration đầu bị chặn. PostgreSQL dùng <code>xmin</code> làm concurrency token, SQL Server dùng <code>rowversion</code> — chỉ khác cấu hình, không đổi hợp đồng API. Seed menu là tạm; US-09 sẽ thay bằng CRUD.</div>
+
+      <h3 id="lat-2">M2 · US-02 + US-03 — Gọi món, tính giá, sửa/hủy khi còn Pending (3,5 ngày)</h3>
+      <p><strong>Kết quả nghiệm thu:</strong> khách chọn Size L + 2 topping + 70% đường + ít đá + ghi chú, số lượng 2 → server tính 122.000đ; gửi đơn nhiều lượt; chỉ sửa/hủy được khi <code>Pending</code>, lệch trạng thái trả 409.</p>
+      <ol class="buoc">
+        <li><strong>DB.</strong> <code>Orders</code> (Id, TableSessionId FK, OrderNumber unique, CustomerLabel, Status, SubtotalAmount, CancelReason, CreatedAtUtc, PreparingAtUtc, ServedAtUtc, RowVersion), <code>OrderItems</code> (snapshot tên/giá gốc, Quantity, UnitTotalPrice, LineTotalAmount, Sugar/Ice, Note), <code>OrderItemModifiers</code> (ModifierType, OptionNameSnapshot, PriceDeltaSnapshot, Quantity), <code>OrderNumberCounters</code> (DateKey PK, LastValue). Check <code>Quantity &gt; 0</code>, giá <code>&gt;= 0</code>; index <code>(TableSessionId, CreatedAtUtc)</code>, <code>(Status, CreatedAtUtc)</code>.</li>
+        <li><strong>API.</strong> <code>POST …/orders</code> với <code>Idempotency-Key</code> (201 + <code>orderNumber</code>, <code>totalAmount</code>, <code>rowVersion</code>); <code>PUT …/orders/{id}</code>; <code>POST …/orders/{id}/cancel</code>; 409 <code>order.locked_in_preparation</code>, <code>concurrency.conflict</code>; 400 <code>order.cancel_reason_required</code>; <code>GET session</code> trả tạm tính.</li>
+        <li><strong>UI.</strong> Chi tiết món + chọn Size (bắt buộc), Topping (giới hạn), Đường/Đá, ghi chú, số lượng; giỏ cục bộ; thẻ đơn có Sửa/Hủy chỉ khi <code>Pending</code>; 409 → toast + refetch; trạng thái loading/error/empty.</li>
+        <li><strong>Test &amp; bàn giao.</strong> Unit pricing: (35.000 + 6.000 + 8.000 + 12.000) × 2 = 122.000; validator chặn thiếu Size; integration idempotency (2 request cùng key → 1 đơn); concurrency 2 sửa đồng thời → đúng 1 nhận 409.</li>
+      </ol>
+      <div class="hop-ghi"><strong>Quyết định trong lát:</strong> giá luôn tính ở server, client chỉ hiển thị; giỏ không lưu DB. Gộp US-03 vì <code>PUT</code>/<code>cancel</code> dùng chung aggregate <code>Order</code> — tách ra sẽ phải sửa handler và DTO hai lần.</div>
+
+      <h3 id="lat-3">M3 · US-06 + US-04 — Bếp realtime và gọi nhân viên (4,5 ngày)</h3>
+      <p><strong>Kết quả nghiệm thu:</strong> đơn mới hiện trên Kitchen board &lt; 2 giây; bấm Bắt đầu/Hoàn thành đổi trạng thái và khóa sửa/hủy của khách; khách bấm gọi nhân viên → panel thu ngân reo, cooldown 30 giây, ack được.</p>
+      <ol class="buoc">
+        <li><strong>DB.</strong> <code>StaffUsers</code> (Username unique, PasswordHash, Role, IsActive), <code>RefreshTokens</code> (TokenHash unique, ExpiresAtUtc, RevokedAtUtc), <code>StaffAlerts</code> (TableSessionId FK, TableId FK, AlertType, Status, CreatedAtUtc, AcknowledgedByUserId, AcknowledgedAtUtc) + index cooldown <code>(TableSessionId, AlertType, CreatedAtUtc)</code>.</li>
+        <li><strong>API.</strong> Auth <code>POST /auth/login|refresh|logout</code>, <code>GET /auth/me</code>; bếp <code>GET /kitchen/orders</code>, <code>GET /kitchen/orders/{id}</code>, <code>POST …/start|serve|cancel</code>; alert <code>POST /public/sessions/current/alerts</code> (429 + <code>retryAfterSeconds</code>), <code>GET /cashier/alerts?status=Open</code>, <code>POST …/acknowledge</code>; hub <code>/hubs/cafehub</code> với group <code>kitchen</code>, <code>cashier</code>, <code>session:{id}</code>; policy <code>BaristaOrCashier</code>, <code>CashierOrAdmin</code>, <code>ActiveTableSession</code>.</li>
+        <li><strong>UI.</strong> Login + shell theo role; Kitchen board realtime, thẻ đơn đủ Size/Topping/Đường-Đá/ghi chú, nút Bắt đầu/Hoàn thành/Hủy kèm lý do; phía khách: nút Gọi nhân viên / Xin khăn / Yêu cầu tính tiền + đếm ngược 30 giây; panel thu ngân có âm báo + ack; reconnect → gọi lại danh sách để resync.</li>
+        <li><strong>Test &amp; bàn giao.</strong> Transition matrix (Pending→Preparing→Served, Pending→Cancelled, gọi lại hành động đã ở đích = no-op 200); 409 khi hủy lúc Preparing; cooldown trả 429; 1 integration test SignalR nhận event; 401/403 theo policy.</li>
+      </ol>
+      <div class="hop-ghi"><strong>Rủi ro đã biết:</strong> giai đoạn 1 không dựng Outbox — event SignalR phát sau <code>SaveChanges</code>, nếu gửi lỗi thì client resync bằng <code>GET</code>. Client phải chấp nhận "có thể trễ, không mất dữ liệu".</div>
+
+      <h3 id="lat-4">M4 · US-07 — Sơ đồ bàn, chuyển bàn và gộp bàn (2,5 ngày)</h3>
+      <p><strong>Kết quả nghiệm thu:</strong> thu ngân thấy toàn bộ bàn và trạng thái phiên; chuyển B02 → B08 giữ nguyên lịch sử đơn và giải phóng B02; gộp B03 vào B02 chuyển hết đơn hợp lệ, B03 sang <code>Merged</code>.</p>
+      <ol class="buoc">
+        <li><strong>DB.</strong> Thêm <code>TableSessions.MergedIntoSessionId</code> self-FK (<code>Restrict</code>, chống cycle); giao dịch chuyển/gộp chạy trong một transaction, không thêm bảng.</li>
+        <li><strong>API.</strong> <code>GET /cashier/tables</code> (phiên, tạm tính, số alert, <code>openedAtUtc</code>); <code>GET /cashier/sessions/{id}</code>; <code>POST …/move</code> (<code>targetTableId</code>, <code>rowVersion</code>; 409 <code>table.target_occupied</code>); <code>POST …/merge</code> (<code>targetSessionId</code>, <code>rowVersion</code>; 409 nếu đích không <code>Open</code> hoặc trùng phiên).</li>
+        <li><strong>UI.</strong> Sơ đồ bàn dạng lưới (trống / đang mở / có alert), drawer chi tiết phiên, dialog chuyển/gộp có bước xác nhận; cập nhật realtime qua <code>SessionMoved</code>, <code>SessionMerged</code>.</li>
+        <li><strong>Test &amp; bàn giao.</strong> Move cập nhật <code>TableId</code> và unique filtered index chặn bàn đích đang có phiên; merge chuyển <code>Orders.TableSessionId</code>, nguồn <code>Merged</code>, đích giữ trạng thái; lỗi giữa giao dịch phải rollback toàn bộ.</li>
+      </ol>
+      <div class="hop-ghi"><strong>Cần chốt khi làm:</strong> phiên nguồn còn payment <code>Pending</code> thì chặn gộp (409) thay vì chuyển payment sang phiên đích. Giai đoạn 1 chưa có voucher nên chưa phải xử lý trường hợp discount.</div>
+
+      <h3 id="lat-5">M5 · US-05 — Đóng phiên và vô hiệu token (1,5 ngày)</h3>
+      <p><strong>Kết quả nghiệm thu:</strong> thu ngân xác nhận thu tiền mặt → phiên <code>Closed</code>, mọi link/token cũ của khách hết hiệu lực, điện thoại khách chuyển sang màn "Phiên bàn đã kết thúc" kèm tóm tắt.</p>
+      <ol class="buoc">
+        <li><strong>DB.</strong> <code>TableSessions.ClosedAtUtc</code>, <code>PayableAmountAtClose</code>; thu hồi token phiên (xóa <code>SessionTokenHash</code> hoặc đánh dấu revoke nếu sau này tách bảng token); settlement tối thiểu: thu tiền mặt, không voucher.</li>
+        <li><strong>API.</strong> <code>POST /cashier/sessions/{id}/close</code> (<code>rowVersion</code>), 409 <code>payment.amount_outstanding</code> nếu còn đơn chưa hủy chưa trả; phát <code>SessionClosed</code>; mọi endpoint khách trả 410 <code>session.closed</code>.</li>
+        <li><strong>UI.</strong> Màn "Phiên bàn đã kết thúc — Cảm ơn quý khách" + tóm tắt món/đã trả; nút "Đóng phiên (thu tiền mặt)" trong drawer của M4; ẩn toàn bộ nút gọi món và gọi nhân viên.</li>
+        <li><strong>Test &amp; bàn giao.</strong> Đóng khi còn đơn chưa trả → 409; sau đóng mọi call của khách → 410; token cũ không dùng lại được; SignalR <code>SessionClosed</code> tới đúng group <code>session:{id}</code>.</li>
+      </ol>
+      <div class="hop-ghi"><strong>Ngoài phạm vi:</strong> US-08 (voucher, VietQR, in hóa đơn 80mm) chưa làm ở đây. M5 chỉ làm "thu tiền mặt tối thiểu" để US-05 nghiệm thu được; khi US-08 vào chỉ cần thay trigger gọi cùng một hàm <code>Close(Settlement)</code> trong domain, không đổi thứ tự lát.</div>
+
+      <h2 id="uoc-luong">5. Ước lượng và lịch</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Lát</th>
+              <th>Ngày công</th>
+              <th>Lũy kế</th>
+              <th>Mốc chạy được</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>M1</td><td>2,5</td><td>2,5</td><td>Quét QR → xem menu</td></tr>
+            <tr><td>M2</td><td>3,5</td><td>6,0</td><td>Gọi món, sửa/hủy đơn</td></tr>
+            <tr><td>M3</td><td>4,5</td><td>10,5</td><td>Bếp realtime + gọi nhân viên</td></tr>
+            <tr><td>M4</td><td>2,5</td><td>13,0</td><td>Chuyển/gộp bàn</td></tr>
+            <tr><td>M5</td><td>1,5</td><td>14,5</td><td>Đóng phiên, token hết hiệu lực</td></tr>
+            <tr><td><strong>Tổng</strong></td><td><strong>14,5</strong></td><td>—</td><td><strong>+ buffer 15% ≈ 17 ngày (~3,5 tuần)</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>Lịch 1 dev (5 ngày/tuần, tuần tự):</strong></p>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Tuần</th>
+              <th>Việc</th>
+              <th>Kết thúc tuần có</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Tuần 1</td><td>M1 (2,5) + 2 ngày đầu M2</td><td>QR mở phiên + menu; đơn hàng lưu được</td></tr>
+            <tr><td>Tuần 2</td><td>Xong M2 (1,5) + M3 (3,5/4,5)</td><td>Gọi món trọn vẹn; bếp realtime chạy</td></tr>
+            <tr><td>Tuần 3</td><td>Xong M3 (1) + M4 (2,5) + M5 (1,5)</td><td>Đủ US-01…US-07, đóng phiên được</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>So với các phương án khác</strong> (ghi lại để sau này đổi hướng còn đối chiếu):</p>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Phương án</th>
+              <th>Nội dung</th>
+              <th>Thời gian</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A</td>
+              <td>MVP: US-01 + US-02 + US-06</td>
+              <td>8,5 ngày</td>
+              <td>Đường lui nếu cần demo sớm</td>
+            </tr>
+            <tr>
+              <td>B</td>
+              <td>Đủ 7 US, 2 dev chia lát</td>
+              <td>11–12 ngày</td>
+              <td>Khi có thêm người</td>
+            </tr>
+            <tr>
+              <td><strong>C</strong></td>
+              <td><strong>Đủ 7 US, 1 dev, gộp lát</strong></td>
+              <td><strong>14,5 ngày</strong></td>
+              <td><strong>Đang chọn</strong></td>
+            </tr>
+            <tr>
+              <td>D</td>
+              <td>7 lát tách rời, không gộp</td>
+              <td>16,5 ngày</td>
+              <td>Đã bỏ vì chậm hơn, không thêm giá trị</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="rui-ro-lo-trinh">6. Rủi ro của lộ trình</h2>
+      <ul>
+        <li><strong>Q-01 chặn M1:</strong> chưa chốt PostgreSQL hay SQL Server thì không tạo được migration đầu. Đây là câu hỏi duy nhất có thể làm trượt toàn bộ lịch; xử lý trước ngày đầu.</li>
+        <li><strong>US-09 ngoài phạm vi:</strong> M1 dùng seed cho danh mục/món/bàn. Nếu menu thật phức tạp hơn seed, phải kéo một phần US-09 vào M1 và cộng 0,5–1 ngày.</li>
+        <li><strong>US-08 ngoài phạm vi:</strong> M5 chỉ thu tiền mặt. Nếu khách bắt buộc VietQR ngay giai đoạn 1 thì M5 bị chặn bởi Q-02 và phải xếp lại sau US-08.</li>
+        <li><strong>Mô hình trạng thái chưa đồng bộ:</strong> <code>thiet-ke-du-lieu.html</code> hiện vẫn dùng <code>OrderStatus.Paid</code> và <code>SessionTokenHash</code>. Nếu sau này chốt tách <code>OrderStatus</code>/<code>PaymentStatus</code> hoặc bảng token nhiều thiết bị, M3 và M5 đổi tên trạng thái/bảng — <strong>không đổi thứ tự lát</strong>.</li>
+        <li><strong>1 dev là điểm chết:</strong> nghỉ ốm hoặc review chậm ăn hết buffer. Vì vậy mỗi lát phải xanh cổng chất lượng ngay trong lát, không dồn test sang cuối.</li>
+        <li><strong>SignalR không Outbox:</strong> mất event khi lỗi mạng; chấp nhận resync bằng <code>GET</code> ở giai đoạn 1, ghi vào <code>rui-ro-migration.html</code> khi làm M3.</li>
+      </ul>
+
+      <h2 id="ban-giao-moi-lat">7. Bàn giao mỗi lát</h2>
+      <p>Áp dụng cho cả 5 lát, không miễn trừ:</p>
+      <ul>
+        <li>Nhánh <code>feature/&lt;ticket&gt;-&lt;slug&gt;</code> tách từ <code>develop</code>; commit Conventional Commits, mỗi commit một ý.</li>
+        <li>Đã chốt hợp đồng route/DTO/lỗi trước khi code; frontend sinh type từ OpenAPI, không viết tay.</li>
+        <li>Migration mới có tên nghĩa, đã xem SQL, <strong>không</strong> chạy lên DB dùng chung.</li>
+        <li>Test cho quy tắc nghiệp vụ mới và cho bug vừa sửa; đã tự chạy thử luồng chính và luồng lỗi.</li>
+        <li>UI xử lý đủ loading / error / empty; responsive mobile-first; a11y cơ bản (label, focus, tương phản).</li>
+        <li>Không secret, không log token/PII; quyền kiểm ở server.</li>
+      </ul>
+
+      <p><strong>Cổng chất lượng trước khi báo xong một lát:</strong></p>
+      <pre><code>dotnet build -warnaserror
+dotnet test
+dotnet format --verify-no-changes
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build</code></pre>
+
+      <div class="hop-ghi">
+        <strong>Định nghĩa "xong" của cả lộ trình:</strong> đủ 7 US-01…US-07 chạy end-to-end trên một máy, cổng chất lượng xanh, không còn <code>TODO</code> không ticket, và có ít nhất một lượt chạy thử bằng tay: quét QR → gọi 2 lượt đơn → bếp pha → gọi nhân viên → chuyển bàn → đóng phiên.
+      </div>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

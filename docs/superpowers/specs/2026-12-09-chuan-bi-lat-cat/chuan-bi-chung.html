@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Chuẩn bị chung · CafeHub chuẩn bị lát cắt</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Chuẩn bị triển khai · CafeHub</div>
+        <h1>Chuẩn bị chung cho mọi lát cắt</h1>
+        <p class="dau-trang__phu">Những thứ phải có/sẵn sàng trước khi bắt đầu M2 để không phá US-01 và không kẹt giữa chừng.</p>
+      </header>
+
+      <h2 id="moi-truong">Môi trường & công cụ</h2>
+      <div class="bang-boc">
+        <table>
+          <thead><tr><th>Thứ</th><th>Yêu cầu</th><th>Trạng thái hiện tại</th></tr></thead>
+          <tbody>
+            <tr><td>.NET SDK</td><td>10.0.401 (theo <code>global.json</code>)</td><td>Đã có (build/test pass).</td></tr>
+            <tr><td>Node/pnpm</td><td>Node 26+, pnpm 12+</td><td>Đã có (frontend chạy/build/test pass).</td></tr>
+            <tr><td>PostgreSQL 17 local</td><td>Service chạy, listen port 5432</td><td>Đã xác minh chạy.</td></tr>
+            <tr><td>DB local riêng</td><td>DB chỉ để dev/smoke, không DB dùng chung</td><td><code>cafehub_us01</code> đã tạo + migrate.</td></tr>
+            <tr><td>Docker Desktop</td><td>Cần cho Testcontainers integration test</td><td>Chưa chạy (test DB integration bị skip có kiểm soát).</td></tr>
+            <tr><td>EF tool</td><td>dotnet-ef local tool</td><td>Có <code>dotnet-tools.json</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="cau-hinh-local">Cấu hình local (không commit)</h2>
+      <ul>
+        <li><strong>Connection string:</strong> đặt biến môi trường <code>ConnectionStrings__Postgres</code> trỏ DB local đã migrate.</li>
+        <li><strong>Session secret:</strong> đặt <code>Sessions__TokenSecret</code> (user-secrets hoặc env). Không để secret thật trong source.</li>
+        <li><strong>Không commit</strong> mật khẩu DB local, token secret, file log/temp.</li>
+        <li><code>appsettings.Development.json</code> chỉ giữ giá trị mẫu an toàn; hiện TokenSecret đang rỗng (đúng hướng).</li>
+      </ul>
+
+      <div class="hop-ghi">
+        <strong>Mẫu PowerShell (local):</strong>
+        <pre><code>$env:ConnectionStrings__Postgres="Host=localhost;Port=5432;Database=cafehub_us01;Username=postgres;Password=&lt;local-password&gt;"
+$env:Sessions__TokenSecret="&lt;random-dev-secret&gt;"</code></pre>
+      </div>
+
+      <h2 id="quy-uoc-lat-cat">Quy ước bắt buộc khi làm lát cắt</h2>
+      <ol class="buoc">
+        <li><strong>Đọc spec trước:</strong> <code>lo-trinh.html</code> + phần US liên quan trong <code>yeu-cau.html</code> + API/data design.</li>
+        <li><strong>1 lát = 1 lát dọc:</strong> Domain/Application/Infrastructure/API/UI/Test cùng hoàn thành cho phạm vi US đó.</li>
+        <li><strong>Không mở rộng phạm vi:</strong> đang làm M2 thì không làm M3/M4/M5.</li>
+        <li><strong>Migration:</strong> tên có nghĩa, xem SQL, không chạy DB dùng chung. DB local mới thì migrate local.</li>
+        <li><strong>Chạy thật:</strong> smoke API + smoke UI tay cho luồng chính và luồng lỗi.</li>
+        <li><strong>Quality gates §26 xanh</strong> trước khi báo xong/commit.</li>
+        <li><strong>Không thêm thư viện</strong> khi chưa hỏi.</li>
+      </ol>
+
+      <h2 id="cong-chat-luong">Cổng chất lượng (§26)</h2>
+      <pre><code>dotnet build CFHub.slnx -warnaserror
+dotnet test
+dotnet format --verify-no-changes
+
+cd frontend
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build</code></pre>
+
+      <h2 id="baseline-phai-giu">Baseline US-01 phải giữ xanh</h2>
+      <ul>
+        <li><code>/t/B01</code> mở/nhận phiên và hiển thị menu.</li>
+        <li>2 lần enter cùng bàn trả cùng session; token hợp lệ dùng được cho <code>/sessions/current</code>.</li>
+        <li>Bàn sai trả 404; session đóng/hết hạn trả 410.</li>
+        <li>Không lộ secret/token hash trong log/response ngoài contract.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Câu hỏi cần chốt · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Câu hỏi kỹ thuật còn lại trước khi code</h1>
+        <p class="dau-trang__phu">Các điểm hạ tầng/vận hành nhỏ cần xác nhận trước khi dựng code; nếu không có phản hồi sẽ áp dụng đúng đề xuất mặc định.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận</h3>
+        <p>Toàn bộ 12 câu hỏi nghiệp vụ đã chốt xong với chủ dự án ngày 07/12/2026. Chỉ còn <strong>3 lựa chọn hạ tầng/vận hành chi tiết</strong> dưới đây — mỗi câu đều có sẵn <strong>đề xuất mặc định</strong> để triển khai ngay mà không bị nghẽn.</p>
+      </div>
+
+      <h2 id="danh-sach-cau-hoi">Danh sách câu hỏi mở</h2>
+
+      <div class="hoi" id="q-01" data-muc="Q-01">
+        <p><span class="hoi__ma">Q-01</span> <strong>Hệ quản trị cơ sở dữ liệu cho môi trường chạy thật?</strong></p>
+        <p><strong>Chặn việc:</strong> Lựa chọn EF Core provider (<code>Npgsql.EntityFrameworkCore.PostgreSQL</code> hay <code>Microsoft.EntityFrameworkCore.SqlServer</code>), cấu hình unique filtered index và Testcontainers cho integration test ở Lát dọc 1.</p>
+        <p><strong>Đề xuất mặc định:</strong> Dùng <strong>PostgreSQL 17</strong> (chi phí vận hành thấp, hỗ trợ mạnh partial unique index cho <code>TableSessions</code> và jsonb cho <code>AuditLogs</code>). Nếu không có phản hồi, triển khai theo PostgreSQL 17.</p>
+      </div>
+
+      <div class="hoi" id="q-02" data-muc="Q-02">
+        <p><span class="hoi__ma">Q-02</span> <strong>Nhà cung cấp VietQR tự động cụ thể cho giai đoạn 1?</strong></p>
+        <p><strong>Chặn việc:</strong> Viết implementation thật cho <code>VietQrPaymentProvider</code> và chữ ký xác thực webhook ở Lát dọc 5.</p>
+        <p><strong>Đề xuất mặc định:</strong> Dùng <strong>PayOS</strong> (API mở miễn phí cho hộ kinh doanh/cá nhân qua tài khoản ngân hàng liên kết, hỗ trợ sinh QR động và webhook tức thì, dễ bọc sau interface <code>IPaymentGateway</code>). Nếu không có phản hồi, cài đặt PayOS kèm chế độ mock sandbox khi chạy local.</p>
+      </div>
+
+      <div class="hoi" id="q-03" data-muc="Q-03">
+        <p><span class="hoi__ma">Q-03</span> <strong>Thời gian tự đóng phiên bàn rỗng (khách quét QR xem menu rồi đi luôn không đặt)?</strong></p>
+        <p><strong>Chặn việc:</strong> Quy định ngưỡng dọn phiên bàn <code>Open</code> không có bất kỳ đơn hàng nào để bàn không bị hiển thị "Đang có khách" oan trên sơ đồ Thu ngân.</p>
+        <p><strong>Đề xuất mặc định:</strong> Tự động đóng các phiên <code>Open</code> chưa phát sinh đơn hàng nào sau <strong>45 phút</strong> không có hoạt động (hoặc Thu ngân bấm đóng thủ công bất cứ lúc nào). Nếu không có phản hồi, áp dụng 45 phút.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

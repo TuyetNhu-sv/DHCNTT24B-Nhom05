@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ADR-0001: Phiên bàn QR và khóa đơn · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Quyết định kiến trúc · ADR-0001</div>
+        <h1>Cơ chế QR tĩnh gắn TableSession động và khóa đơn khi đang pha</h1>
+        <p class="dau-trang__phu">Ghi nhận quyết định chốt ngày 07/12/2026 về vòng đời mã bàn và tính toàn vẹn khi sửa/hủy đơn.</p>
+      </header>
+
+      <h2 id="boi-canh">Bối cảnh</h2>
+      <p>Khách ngồi tại bàn quán Cafe cần quét QR để tự gọi món nhiều lượt, nhiều người cùng bàn có thể xem chung tiến độ, nhưng mã bàn phải <strong>hết hạn khi thanh toán</strong> và đơn <strong>đang pha thì không sửa được</strong> kể cả khi khách và nhân viên thao tác cùng thời điểm.</p>
+
+      <h2 id="quyet-dinh">Quyết định (07/12/2026)</h2>
+      <div class="the the--moi">
+        <p>Tách biệt <strong>định danh bàn vật lý</strong> (<code>DiningTable.Code</code> trên tem QR tĩnh tại bàn) khỏi <strong>phiên phục vụ bảo mật</strong> (<code>TableSession.SessionTokenHash</code>). Kết hợp <strong>SignalR</strong> đồng bộ giao diện với <strong>Optimistic Concurrency (<code>RowVersion</code>)</strong> ở EF Core để khóa cứng <code>Order</code> ngay từ lúc chuyển sang <code>Preparing</code>.</p>
+      </div>
+
+      <h2 id="he-qua">Hệ quả</h2>
+      <ul>
+        <li><strong>Tích cực:</strong> Không cần in lại giấy QR cho mỗi lượt khách; hỗ trợ chuyển bàn/gộp bàn mượt mà chỉ bằng cập nhật <code>TableSession</code>; ngay khi thanh toán xong, token phiên bị hủy hiệu lực (<code>410 Gone</code>).</li>
+        <li><strong>Lưu ý vận hành:</strong> Cần trang bị tính năng <em>Đóng phiên trống / Xoay mã QR bàn</em> cho nhân viên/quản trị để xử lý trường hợp hiếm gặp khách cũ giữ URL tĩnh quét phá từ ngoài quán.</li>
+      </ul>
+
+      <h2 id="phuong-an-da-loai">Phương án đã loại</h2>
+      <ul>
+        <li><strong>In QR giấy dùng 1 lần tại quầy:</strong> Bị loại vì làm chậm trải nghiệm tự quét QR tại bàn và tăng phụ thuộc máy in ở bước đón khách.</li>
+        <li><strong>Chỉ ẩn nút sửa/hủy ở frontend mà không kiểm tra <code>RowVersion</code> ở server:</strong> Bị loại vì không chống được xung đột khi khách và Pha chế bấm cùng lúc.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tổng quan · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>CafeHub — Hệ thống gọi món QR tại bàn</h1>
+        <p class="dau-trang__phu">Tài liệu đặc tả nghiệp vụ và kiến trúc kỹ thuật (.NET 10 + React) cho quy trình gọi món tại bàn, xử lý pha chế real-time và thanh toán phiên bàn.</p>
+        <div class="dau-trang__meta">
+          <div><strong>Cập nhật</strong>08/12/2026 (viết lại lộ trình: 5 lát dọc cho US-01…US-07, 1 dev, 14,5 ngày công; trước đó 07/12/2026 hoàn thiện mockup Vintage Roastery)</div>
+          <div><strong>Repo / hệ thống</strong><code>CFHub</code> (.NET 10 + React, greenfield)</div>
+          <div><strong>Trạng thái</strong>Chỉ có spec, chưa tạo solution/code</div>
+          <div><strong>Lịch sử quyết định</strong>Chốt yêu cầu BA 07/12/2026; ADR-0001, ADR-0002</div>
+        </div>
+      </header>
+
+      <div class="the the--canh-bao">
+        <h3>Kết luận nhanh</h3>
+        <p><strong>Vấn đề cần giải quyết:</strong> Rút ngắn thời gian khách ngồi tại bàn gọi món, loại bỏ sai sót ghi chép tùy chọn (Size, Topping cộng tiền; Đường/Đá, ghi chú miễn phí), ngăn sửa/hủy đơn khi quầy đã bắt đầu pha, đồng bộ trạng thái tức thì và đóng hiệu lực mã QR bàn ngay khi thanh toán xong.</p>
+        <p><strong>Hướng chốt:</strong> Xây dựng ứng dụng web single-tenant (Tiếng Việt) theo Clean Architecture + CQRS (.NET 10) và React + TypeScript + TanStack Query, dùng SignalR đồng bộ dưới 2 giây, <code>TableSession</code> động gắn với QR tĩnh tại bàn, kiểm soát tranh chấp bằng <code>RowVersion</code>, thanh toán gộp phiên bàn qua Tiền mặt tại quầy/bàn và VietQR tự động (sẵn cấu trúc mở rộng cho MoMo, ZaloPay, ShopeePay Later).</p>
+        <p><strong>Phạm vi:</strong> Tập trung duy nhất vào luồng phục vụ Cafe tại bàn gồm gọi món QR, tùy chọn món, gọi nhân viên/tính tiền, xử lý quầy pha chế, chuyển/gộp bàn, thanh toán phiên bàn, quản lý menu/mã giảm giá và audit log. Không mở rộng sang các nghiệp vụ ngoài phạm vi để tránh phát sinh dư thừa.</p>
+      </div>
+
+      <h2 id="muc-tieu">Mục tiêu nghiệp vụ và chỉ số thành công</h2>
+      <p>Hệ thống hướng tới vận hành gọn, chính xác cho quán Cafe quy mô vừa (<code>&lt; 1.000 đơn/ngày</code>) với 4 vai trò rõ ràng:</p>
+      <div class="diem-luoi">
+        <div class="diem">
+          <div class="diem__ten">Tốc độ gọi món</div>
+          <div class="diem__mo">Khách quét QR tại bàn đến lúc gửi đơn hoàn tất không cần đăng nhập.</div>
+          <div class="diem__gia">&lt; 60 giây</div>
+        </div>
+        <div class="diem">
+          <div class="diem__ten">Đồng bộ quầy</div>
+          <div class="diem__mo">Đơn mới, yêu cầu hỗ trợ, trạng thái pha chế đẩy tới các màn hình qua SignalR.</div>
+          <div class="diem__gia">&lt; 2 giây</div>
+        </div>
+        <div class="diem">
+          <div class="diem__ten">Độ chính xác đối soát</div>
+          <div class="diem__mo">Snapshot giá món/size/topping khi đặt và kiểm tra thanh toán đủ trước khi đóng phiên bàn.</div>
+          <div class="diem__gia">100% phiên bàn</div>
+        </div>
+      </div>
+
+      <h2 id="vai-tro-chinh">Bốn vai trò trong hệ thống</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Vai trò</th>
+              <th>Thiết bị ưu tiên</th>
+              <th>Quyền hạn cốt lõi</th>
+              <th>Cơ chế truy cập</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Khách tại bàn</strong></td>
+              <td>Điện thoại (mobile-first)</td>
+              <td>Quét QR bàn, xem menu, chọn Size/Topping/Đường/Đá, đặt nhiều lượt đơn trong phiên, sửa/hủy khi đơn còn <code>Pending</code>, bấm gọi nhân viên/tính tiền, thanh toán VietQR.</td>
+              <td>Ẩn danh theo token <code>TableSession</code> (không cần tài khoản).</td>
+            </tr>
+            <tr>
+              <td><strong>Pha chế (Barista)</strong></td>
+              <td>Tablet / Desktop</td>
+              <td>Nhận đơn mới real-time, chuyển đơn <code>Pending → Preparing → Served</code>, từ chối/hủy đơn trước khi pha kèm lý do.</td>
+              <td>Đăng nhập JWT nội bộ (<code>Role: Barista</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Thu ngân / Phục vụ</strong></td>
+              <td>Desktop / Tablet</td>
+              <td>Mở/đóng phiên bàn, chuyển bàn, gộp bàn, nhận thông báo gọi nhân viên/tính tiền, áp mã giảm giá, thu tiền mặt hoặc đối soát QR và in hóa đơn trình duyệt.</td>
+              <td>Đăng nhập JWT nội bộ (<code>Role: Cashier</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Quản trị viên</strong></td>
+              <td>Desktop</td>
+              <td>Quản lý danh mục, món, Size, Topping, Đường/Đá, bàn &amp; in mã QR tĩnh, mã giảm giá, tài khoản nhân viên, cấu hình thanh toán và xem audit log / doanh thu.</td>
+              <td>Đăng nhập JWT nội bộ (<code>Role: Admin</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="ban-do-tai-lieu">Bản đồ bộ tài liệu</h2>
+      <ol class="buoc">
+        <li><strong>Phân tích:</strong> Kiểm chứng hiện trạng repo ở <a href="hien-trang.html">Hiện trạng</a>, đọc chi tiết User Story &amp; Acceptance Criteria ở <a href="yeu-cau.html">Yêu cầu</a>, và mô hình hóa aggregate/trạng thái ở <a href="mo-hinh-mien.html">Mô hình miền</a>.</li>
+        <li><strong>Thiết kế:</strong> Xem lựa chọn kiến trúc ở <a href="phuong-an.html">Các phương án</a>, hợp đồng REST/SignalR/ProblemDetails ở <a href="thiet-ke-api.html">Thiết kế API</a>, lược đồ EF Core 10 ở <a href="thiet-ke-du-lieu.html">Thiết kế dữ liệu</a> và giao diện đầy đủ tính năng ở <a href="mockup.html">Mockup giao diện</a>.</li>
+        <li><strong>Triển khai &amp; Quyết định:</strong> Rà soát rủi ro/rollback tại <a href="rui-ro-migration.html">Rủi ro và migration</a>, kịch bản kiểm thử tại <a href="nghiem-thu.html">Tiêu chí nghiệm thu</a>, các điểm kỹ thuật nhỏ cần lưu ý tại <a href="cau-hoi.html">Câu hỏi cần chốt</a>, và kế hoạch cắt lát dọc tại <a href="lo-trinh.html">Lộ trình và phân rã việc</a>.</li>
+      </ol>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

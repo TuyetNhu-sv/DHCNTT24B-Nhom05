@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CafeHub.Application/CafeHub.Application.csproj" />
+    <Project Path="src/CafeHub.Domain/CafeHub.Domain.csproj" />
+    <Project Path="src/CafeHub.Infrastructure/CafeHub.Infrastructure.csproj" />
+    <Project Path="src/CafeHub.WebApi/CafeHub.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CafeHub.Application.UnitTests/CafeHub.Application.UnitTests.csproj" />
+    <Project Path="tests/CafeHub.Domain.UnitTests/CafeHub.Domain.UnitTests.csproj" />
+    <Project Path="tests/CafeHub.Infrastructure.IntegrationTests/CafeHub.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="tests/CafeHub.WebApi.IntegrationTests/CafeHub.WebApi.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,28 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+artifacts/
+*.nupkg
+
+## Frontend
+node_modules/
+dist/
+.vite/
+coverage/
+*.local
+
+## Env & secrets
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.Production.json
+
+## Tooling
+.idea/
+.DS_Store
+Thumbs.db

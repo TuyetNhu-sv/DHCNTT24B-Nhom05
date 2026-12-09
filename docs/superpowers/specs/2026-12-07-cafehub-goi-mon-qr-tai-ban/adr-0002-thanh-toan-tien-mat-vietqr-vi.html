@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ADR-0002: Thanh toán & mở rộng ví · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Quyết định kiến trúc · ADR-0002</div>
+        <h1>Thanh toán Tiền mặt + VietQR tự động và kiến trúc chờ cho ví điện tử</h1>
+        <p class="dau-trang__phu">Ghi nhận quyết định chốt ngày 07/12/2026 về tích hợp thanh toán giai đoạn 1 và khả năng mở rộng.</p>
+      </header>
+
+      <h2 id="boi-canh">Bối cảnh</h2>
+      <p>Quán cần hỗ trợ khách trả tiền mặt tại quầy/bàn và chuyển khoản/thanh toán online (VietQR, MoMo, ZaloPay, ShopeePay Later). Tuy nhiên, ví trả sau (ShopeePay Later) và thanh toán trực tiếp qua ví điện tử đòi hỏi hợp đồng Merchant doanh nghiệp và thời gian xét duyệt, trong khi VietQR tự động có thể vận hành ngay.</p>
+
+      <h2 id="quyet-dinh">Quyết định (07/12/2026)</h2>
+      <div class="the the--moi">
+        <p>Trừu tượng hóa tầng thanh toán qua interface <code>IPaymentGateway</code> và endpoint webhook chuẩn hóa <code>/api/v1/webhooks/payments/{provider}</code>. Giai đoạn 1 chạy thật <strong>Tiền mặt</strong> (xác nhận bởi Thu ngân) và <strong>VietQR tự động</strong>; đồng thời tạo sẵn adapter, giao diện chọn phương thức và đầu chờ webhook ở chế độ sandbox cho <strong>MoMo, ZaloPay, ShopeePay Later</strong>.</p>
+      </div>
+
+      <h2 id="he-qua">Hệ quả</h2>
+      <ul>
+        <li><strong>Tích cực:</strong> Quán có thể đưa vào sử dụng ngay không bị chặn bởi thủ tục đăng ký Merchant ví trả sau; khi có tài khoản Merchant chỉ cần cấu hình secret/khóa API để bật từng ví mà không sửa DB hay luồng đóng phiên bàn.</li>
+        <li><strong>Yêu cầu bắt buộc:</strong> Mọi webhook thanh toán đều phải kiểm tra chữ ký HMAC và unique index <code>(Method, ExternalTransactionId)</code> để đảm bảo idempotent.</li>
+      </ul>
+
+      <h2 id="phuong-an-da-loai">Phương án đã loại</h2>
+      <ul>
+        <li><strong>Chờ ký xong cả 3 hợp đồng ví điện tử mới khởi chạy hệ thống:</strong> Bị loại vì làm chậm tiến độ ra mắt sản phẩm.</li>
+        <li><strong>Chuyển khoản ảnh QR tĩnh để thu ngân nhìn màn hình đối chiếu tay:</strong> Bị loại vì dễ giả mạo biên lai và không tự động đóng/hết hạn phiên bàn tức thì.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

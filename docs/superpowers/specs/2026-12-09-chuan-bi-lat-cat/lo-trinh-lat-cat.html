@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Lộ trình M2-M5 · CafeHub chuẩn bị lát cắt</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Chuẩn bị triển khai · CafeHub</div>
+        <h1>Lộ trình lát cắt M2-M5</h1>
+        <p class="dau-trang__phu">Tóm tắt các lát tiếp theo từ spec gốc để bạn biết cần làm gì, theo thứ tự nào. Nguồn chi tiết: <code>docs/superpowers/specs/2026-12-07-cafehub-goi-mon-qr-tai-ban/lo-trinh.html</code>.</p>
+      </header>
+
+      <div class="the the--canh-bao">
+        <h3>Quyết định lộ trình (đang chọn)</h3>
+        <p>1 dev, làm tuần tự: <strong>M1 (đã xong US-01) → M2 → M3 → M4 → M5</strong>. Không làm song song các lát. Không nhảy sang US-08/US-09 khi chưa xong M2-M5.</p>
+      </div>
+
+      <h2 id="bang-lat">Bảng lát cắt</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr><th>Lát</th><th>US</th><th>Mục tiêu</th><th>DB/API/UI chính</th><th>Phụ thuộc</th><th>Trạng thái</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>M1</strong></td>
+              <td>US-01</td>
+              <td>Quét QR mở/tham gia phiên + xem menu</td>
+              <td>DiningTables/TableSessions, enter/current/menu, <code>/t/:tableCode</code></td>
+              <td>Q-01 DB</td>
+              <td><span class="muc">Đã xong baseline</span></td>
+            </tr>
+            <tr>
+              <td><strong>M2</strong></td>
+              <td>US-02 + US-03</td>
+              <td>Gọi món, tính tiền server-side, sửa/hủy khi Pending</td>
+              <td>Orders/OrderItems/OrderItemModifiers/OrderNumberCounters; POST/PUT/CANCEL order; màn chi tiết món + giỏ + gửi đơn</td>
+              <td>M1</td>
+              <td><span class="muc muc--thap">Chưa làm</span></td>
+            </tr>
+            <tr>
+              <td><strong>M3</strong></td>
+              <td>US-06 + US-04</td>
+              <td>Bếp realtime + gọi nhân viên</td>
+              <td>StaffUsers/RefreshTokens/StaffAlerts + trạng thái pha chế; auth + kitchen/alert endpoints + SignalR hub; login/staff shell/kitchen board/panel thu ngân</td>
+              <td>M2</td>
+              <td><span class="muc muc--thap">Chưa làm</span></td>
+            </tr>
+            <tr>
+              <td><strong>M4</strong></td>
+              <td>US-07</td>
+              <td>Sơ đồ bàn, chuyển/gộp bàn</td>
+              <td>MergedIntoSessionId/giao dịch move-merge; cashier tables/sessions/move/merge; UI sơ đồ bàn + drawer + dialog</td>
+              <td>M3</td>
+              <td><span class="muc muc--thap">Chưa làm</span></td>
+            </tr>
+            <tr>
+              <td><strong>M5</strong></td>
+              <td>US-05</td>
+              <td>Đóng phiên sau thanh toán, vô hiệu token</td>
+              <td>ClosedAtUtc/PayableAmountAtClose/settlement tối thiểu; close session endpoint + SessionClosed; màn “Phiên đã kết thúc” + nút đóng phiên</td>
+              <td>M2,M3,M4</td>
+              <td><span class="muc muc--thap">Chưa làm</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="m2">M2 - Chuẩn bị cần có</h2>
+      <ul>
+        <li>Đọc kỹ US-02/US-03 trong spec yêu cầu + API order + model dữ liệu Order.</li>
+        <li>Chốt contract endpoint đặt/sửa/hủy đơn, mã lỗi 409/400, Idempotency-Key.</li>
+        <li>Thiết kế UI: chi tiết món, chọn option, giỏ tạm (local), gửi đơn, danh sách đơn đã gửi, sửa/hủy khi Pending.</li>
+        <li>Test bắt buộc: tính giá server-side, thiếu option bắt buộc, idempotency, concurrency/sửa sau khi Preparing.</li>
+      </ul>
+
+      <h2 id="m3">M3 - Chuẩn bị cần có</h2>
+      <ul>
+        <li>Cần auth nhân viên (JWT theo spec), policy role, SignalR hub.</li>
+        <li>Thiết kế event realtime và chiến lược reconnect/resync bằng GET.</li>
+        <li>Chuẩn bị seed tài khoản staff dev (chỉ local, không lộ secret thật).</li>
+      </ul>
+
+      <h2 id="m4">M4 - Chuẩn bị cần có</h2>
+      <ul>
+        <li>Cần dữ liệu phiên/đơn/alert ổn định từ M2-M3.</li>
+        <li>Thiết kế transaction move/merge và rule chống merge sai (payment pending/target invalid).</li>
+        <li>UI sơ đồ bàn + xác nhận hành động nguy cơ.</li>
+      </ul>
+
+      <h2 id="m5">M5 - Chuẩn bị cần có</h2>
+      <ul>
+        <li>Chốt rule đóng phiên khi thanh toán tiền mặt tối thiểu.</li>
+        <li>Đảm bảo mọi endpoint khách trả 410 sau khi close; phát SessionClosed realtime.</li>
+        <li>Smoke tay case 410 trên UI (màn kết thúc + mở phiên mới).</li>
+      </ul>
+
+      <h2 id="ngoai-pham-vi">Ngoài phạm vi hiện tại</h2>
+      <div class="hop-ghi">
+        <p><strong>US-08</strong> (voucher, VietQR/payment online, in hóa đơn) và <strong>US-09</strong> (admin CRUD menu/bàn/nhân viên/báo cáo) nằm ngoài 5 lát MVP đang cắt. Không chuẩn bị code cho chúng trong M2-M5 trừ khi có quyết định mới.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

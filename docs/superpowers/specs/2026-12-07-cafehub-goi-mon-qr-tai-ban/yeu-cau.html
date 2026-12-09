@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Yêu cầu · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Yêu cầu chức năng và phi chức năng</h1>
+        <p class="dau-trang__phu">Tổng hợp đầy đủ User Story, tiêu chí chấp nhận (Given/When/Then) và các ràng buộc phi chức năng của CafeHub.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận phạm vi yêu cầu</h3>
+        <p>Hệ thống phục vụ trọn vẹn vòng đời 1 lượt khách ngồi quán: <strong>Quét QR mở/vào phiên bàn → Chọn món kèm Size, Topping, Đường/Đá, Ghi chú → Đặt nhiều lượt đơn → Khóa sửa/hủy khi Pha chế bắt đầu làm → Gọi nhân viên/Yêu cầu tính tiền → Chuyển/gộp bàn khi cần → Thanh toán gộp phiên bàn (Tiền mặt hoặc VietQR, sẵn cấu trúc ví) → Đóng và hết hạn mã phiên bàn</strong>.</p>
+      </div>
+
+      <h2 id="yeu-cau-khach">1. Nhóm yêu cầu Khách tại bàn (QR Web App)</h2>
+
+      <h3>US-01: Quét QR tại bàn để mở hoặc tham gia phiên bàn</h3>
+      <ul>
+        <li><strong>Given</strong> bàn <code>Bàn 05</code> đang trống và khách đầu tiên quét mã QR tĩnh của bàn đó.</li>
+        <li><strong>When</strong> trình duyệt truy cập URL kèm mã bàn công khai (<code>tableCode</code>).</li>
+        <li><strong>Then</strong> hệ thống tự khởi tạo một <code>TableSession</code> trạng thái <code>Open</code> gắn token phiên bàn bảo mật, hiển thị thực đơn và số bàn <code>Bàn 05</code> mà không yêu cầu đăng nhập.</li>
+        <li><strong>And</strong> khi người thứ hai ngồi cùng bàn quét lại cùng QR bàn khi phiên đang <code>Open</code>, hệ thống đưa vào chung phiên bàn hiện tại để xem được các đơn đã gọi của bàn.</li>
+      </ul>
+
+      <h3>US-02: Chọn món với Size, Topping cộng dồn, Đường/Đá và Ghi chú</h3>
+      <ul>
+        <li><strong>Given</strong> khách xem chi tiết món <em>Trà sữa Ô Long</em> (giá gốc 35.000đ) có cấu hình Size (M +0đ, L +6.000đ), Topping (Trân châu +8.000đ, Kem cheese +12.000đ) và nhóm Đường/Đá (0đ).</li>
+        <li><strong>When</strong> khách chọn Size L, chọn 2 Topping (Trân châu + Kem cheese), chọn <code>70% đường</code>, <code>Ít đá</code>, nhập ghi chú <code>"Để đá riêng"</code> và chọn số lượng <code>2</code>.</li>
+        <li><strong>Then</strong> giao diện và server tính đơn giá 1 ly = <code>35.000 + 6.000 + 8.000 + 12.000 = 61.000đ</code>, thành tiền dòng món = <code>122.000đ</code> (làm tròn đơn vị VNĐ, đã gồm VAT).</li>
+        <li><strong>And</strong> nếu món có cấu hình bắt buộc chọn 1 Size mà khách chưa chọn, nút thêm vào giỏ bị vô hiệu hóa hoặc báo lỗi rõ ràng.</li>
+      </ul>
+
+      <h3>US-03: Đặt đơn nhiều lượt trong phiên và khóa sửa/hủy khi đang pha</h3>
+      <ul>
+        <li><strong>Given</strong> phiên bàn đang <code>Open</code> và khách đã gửi một đơn hàng trạng thái <code>Pending</code>.</li>
+        <li><strong>When</strong> đơn vẫn ở trạng thái <code>Pending</code>, khách có thể chỉnh sửa số lượng/ghi chú/tùy chọn hoặc bấm <em>Hủy đơn</em>.</li>
+        <li><strong>When</strong> Pha chế đã chuyển đơn sang <code>Preparing</code> (hoặc <code>Served</code>), nút <em>Sửa</em> và <em>Hủy</em> trên điện thoại khách tự động bị ẩn/vô hiệu hóa qua SignalR; nếu khách vừa bấm đúng lúc trạng thái đổi, server trả mã <code>409 Conflict</code> kèm thông báo rõ.</li>
+        <li><strong>Then</strong> muốn gọi thêm đồ, khách tạo một lượt đơn mới trong cùng phiên bàn.</li>
+      </ul>
+
+      <h3>US-04: Gọi nhân viên / Yêu cầu tính tiền tại bàn</h3>
+      <ul>
+        <li><strong>Given</strong> khách đang ở màn hình phiên bàn <code>Open</code>.</li>
+        <li><strong>When</strong> khách bấm nút nhanh (<em>Gọi nhân viên</em>, <em>Xin thêm khăn/nước lọc</em>, <em>Yêu cầu tính tiền mặt</em>).</li>
+        <li><strong>Then</strong> yêu cầu được lưu kèm thời gian và bắn thông báo real-time (kèm âm báo) lên màn hình Thu ngân/Phục vụ; áp dụng chống bấm liên tục (cooldown tối thiểu 30 giây/loại yêu cầu).</li>
+      </ul>
+
+      <h3>US-05: Hết hạn phiên bàn khi thanh toán xong</h3>
+      <ul>
+        <li><strong>Given</strong> phiên bàn đã thanh toán đủ qua Tiền mặt hoặc VietQR thành công.</li>
+        <li><strong>When</strong> hệ thống chuyển <code>TableSession</code> sang <code>Closed</code>.</li>
+        <li><strong>Then</strong> mọi link/token phiên bàn cũ trên điện thoại khách lập tức hết hiệu lực gọi thêm hoặc sửa đơn, chuyển sang màn hình <em>"Phiên bàn đã kết thúc — Cảm ơn quý khách"</em> kèm tóm tắt hóa đơn đã trả.</li>
+      </ul>
+
+      <h2 id="yeu-cau-pha-che">2. Nhóm yêu cầu Pha chế (Barista)</h2>
+
+      <h3>US-06: Nhận đơn tức thì và cập nhật tiến độ pha chế</h3>
+      <ul>
+        <li><strong>Given</strong> Pha chế đang mở bảng hàng đợi pha chế (Kitchen/Bar Display).</li>
+        <li><strong>When</strong> khách ở bàn gửi đơn mới thành công.</li>
+        <li><strong>Then</strong> thẻ đơn xuất hiện trong vòng <code>&lt; 2 giây</code> với đầy đủ tên bàn, tên gợi nhớ (nếu có), danh sách món, Size, Topping, Đường/Đá và ghi chú từng ly.</li>
+        <li><strong>When</strong> Pha chế bấm <em>Bắt đầu pha</em> → đơn chuyển <code>Pending → Preparing</code> và khóa quyền sửa/hủy của khách; bấm <em>Hoàn thành / Đã phục vụ</em> → chuyển <code>Preparing → Served</code>.</li>
+        <li><strong>And</strong> trước khi bấm <em>Bắt đầu pha</em>, Pha chế có thể hủy đơn <code>Pending</code> kèm lý do bắt buộc (ví dụ: hết nguyên liệu đột xuất) để khách thấy thông báo ngay.</li>
+      </ul>
+
+      <h2 id="yeu-cau-thu-ngan">3. Nhóm yêu cầu Thu ngân / Phục vụ</h2>
+
+      <h3>US-07: Giám sát sơ đồ bàn, chuyển bàn và gộp bàn</h3>
+      <ul>
+        <li><strong>Given</strong> bàn <code>B02</code> đang có phiên <code>Open</code> với 2 đơn đã gọi (1 <code>Served</code>, 1 <code>Preparing</code>).</li>
+        <li><strong>When</strong> khách đổi chỗ sang bàn <code>B08</code> (đang trống), Thu ngân thao tác <em>Chuyển bàn</em> từ <code>B02 → B08</code>.</li>
+        <li><strong>Then</strong> toàn bộ phiên và các đơn hàng giữ nguyên lịch sử được gắn sang <code>B08</code>, bàn <code>B02</code> trở về trạng thái trống, và màn hình quét QR ở <code>B08</code> hiển thị đúng phiên đó.</li>
+        <li><strong>When</strong> hai bàn đang mở (<code>B02</code> và <code>B03</code>) cần tính chung, Thu ngân thao tác <em>Gộp bàn</em> (<code>B03</code> gộp vào phiên chính <code>B02</code>).</li>
+        <li><strong>Then</strong> toàn bộ đơn hợp lệ của <code>B03</code> chuyển sang phiên <code>B02</code>, phiên <code>B03</code> được đóng với trạng thái <code>Merged</code> và bàn <code>B03</code> được giải phóng.</li>
+      </ul>
+
+      <h3>US-08: Áp mã giảm giá, thanh toán gộp phiên bàn và in hóa đơn</h3>
+      <ul>
+        <li><strong>Given</strong> phiên bàn đang có các đơn chưa hủy và tổng tạm tính hợp lệ.</li>
+        <li><strong>When</strong> Thu ngân (hoặc khách tại bước xem tạm tính) nhập mã giảm giá hợp lệ (tối đa <strong>1 mã/phiên</strong>, còn hạn, đạt giá trị đơn tối thiểu).</li>
+        <li><strong>Then</strong> hệ thống tính lại số tiền giảm và số tiền phải trả cuối cùng theo snapshot chính sách giảm giá.</li>
+        <li><strong>When</strong> thanh toán bằng <strong>Tiền mặt</strong> → Thu ngân bấm xác nhận đã thu đủ tiền mặt; hoặc thanh toán bằng <strong>VietQR</strong> → hệ thống sinh QR động đúng số tiền còn lại và tự động chốt khi nhận webhook ngân hàng (PayOS/Casso).</li>
+        <li><strong>Then</strong> tất cả đơn hợp lệ của phiên chuyển sang <code>Paid</code>, phiên bàn đóng (<code>Closed</code>), và Thu ngân có thể bấm <em>In hóa đơn</em> (khổ 80mm/A5 qua trình duyệt).</li>
+      </ul>
+
+      <h2 id="yeu-cau-quan-tri">4. Nhóm yêu cầu Quản trị viên (Admin)</h2>
+
+      <h3>US-09: Quản lý thực đơn, tùy chọn món, bàn QR và chính sách giảm giá</h3>
+      <ul>
+        <li>Quản lý danh mục món, món uống (giá gốc, mô tả, ảnh, thứ tự hiển thị, trạng thái đang bán/ẩn — xóa mềm).</li>
+        <li>Quản lý nhóm tùy chọn theo món: <strong>Size</strong> (chọn 1, bắt buộc nếu có, phụ phí), <strong>Topping</strong> (chọn nhiều, giới hạn số lượng tối đa, phụ phí), <strong>Đường/Đá</strong> (tùy chọn miễn phí).</li>
+        <li>Quản lý danh sách bàn, khu vực và xuất/in mã QR tĩnh cho từng bàn (có nút tạo lại mã QR nếu bị hỏng/dán nhầm).</li>
+        <li>Quản lý mã giảm giá (giảm theo % có trần tối đa hoặc giảm số tiền cố định, thời gian hiệu lực, giá trị tối thiểu, số lượt dùng tối đa).</li>
+        <li>Quản lý tài khoản nhân viên (<code>Admin</code>, <code>Cashier</code>, <code>Barista</code>), xem báo cáo doanh thu theo ngày/ca/món và tra cứu <strong>Audit Log</strong>.</li>
+      </ul>
+
+      <h2 id="phi-chuc-nang">5. Yêu cầu phi chức năng</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng mục</th>
+              <th>Yêu cầu cụ thể</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hiệu năng &amp; Tải</td>
+              <td>Quy mô <code>&lt; 1.000 đơn/ngày</code>, đáp ứng mượt đồng thời ~50 bàn và ~150 khách quét QR cùng lúc; API đọc menu/phiên P95 <code>&lt; 200ms</code>; thông báo SignalR <code>&lt; 2s</code>.</td>
+            </tr>
+            <tr>
+              <td>Đồng thời (Concurrency)</td>
+              <td>Mỗi <code>TableSession</code> và <code>Order</code> có <code>RowVersion</code> để chặn xung đột giữa thao tác sửa/hủy của khách và đổi trạng thái/thanh toán/chuyển bàn của nhân viên.</td>
+            </tr>
+            <tr>
+              <td>Snapshot &amp; Lưu trữ</td>
+              <td>Sao chép cứng tên món, giá gốc, size, topping, đường/đá, mã giảm giá tại thời điểm đặt/thanh toán; dùng soft-delete cho món và bàn; lưu trữ lịch sử tối thiểu <strong>2 năm</strong>.</td>
+            </tr>
+            <tr>
+              <td>Audit &amp; Bảo mật</td>
+              <td>Ghi Audit Log cho: đổi trạng thái đơn, hủy đơn, thanh toán, đóng/chuyển/gộp bàn, sửa menu/giá, thay đổi mã giảm giá, đăng nhập/đổi quyền. Không thu thập PII khách tại bàn; che token trong log.</td>
+            </tr>
+            <tr>
+              <td>Đa tenant &amp; Ngôn ngữ</td>
+              <td>Single-tenant (1 quán), giao diện hoàn toàn <strong>Tiếng Việt</strong>.</td>
+            </tr>
+            <tr>
+              <td>Khả năng truy cập (A11y) &amp; UI</td>
+              <td>Mobile-first cho khách (nút chạm tối thiểu <code>44×44px</code>, độ tương phản WCAG AA, nhãn form đầy đủ <code>aria-*</code>), tablet/desktop cho quầy.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

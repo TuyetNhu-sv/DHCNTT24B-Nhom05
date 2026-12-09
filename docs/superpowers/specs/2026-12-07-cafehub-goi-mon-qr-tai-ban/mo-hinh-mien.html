@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Mô hình miền · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Mô hình miền (Domain Model)</h1>
+        <p class="dau-trang__phu">Thiết kế Aggregate Root, Entity, Value Object, quy tắc bất biến và sơ đồ trạng thái theo Rich Domain Model.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận thiết kế miền</h3>
+        <p>Miền CafeHub tách thành 4 ranh giới giao dịch (Aggregate Root) tham chiếu lẫn nhau bằng <strong>Id</strong>: <code>DiningTable</code>, <code>TableSession</code>, <code>Order</code> và <code>MenuItem</code> (cùng các aggregate cấu hình/tài chính như <code>Voucher</code>, <code>PaymentTransaction</code>, <code>StaffAlert</code>). Mọi chuyển trạng thái và tính tiền cộng dồn đều thực thi bằng method nghiệp vụ bên trong Domain, không để setter public tùy tiện.</p>
+      </div>
+
+      <h2 id="aggregate-va-entity">Aggregate Root, Entity và Value Object</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Thành phần</th>
+              <th>Loại</th>
+              <th>Thuộc tính &amp; Hành vi cốt lõi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>DiningTable</code></td>
+              <td>Aggregate Root</td>
+              <td><code>Id</code>, <code>Code</code> (mã in QR tĩnh, đổi được khi hỏng tem), <code>Name</code>, <code>Area</code>, <code>IsDeleted</code>. Hành vi: <code>RotateQrCode()</code>, <code>Archive()</code>.</td>
+            </tr>
+            <tr>
+              <td><code>TableSession</code></td>
+              <td>Aggregate Root</td>
+              <td><code>Id</code>, <code>TableId</code>, <code>SessionTokenHash</code>, <code>Status</code> (<code>Open</code>/<code>Closed</code>/<code>Merged</code>), <code>MergedIntoSessionId</code>, <code>AppliedVoucherCode</code>, <code>DiscountAmount</code>, <code>OpenedAtUtc</code>, <code>ClosedAtUtc</code>, <code>RowVersion</code>. Hành vi: <code>ApplyVoucher()</code>, <code>MoveToTable()</code>, <code>MergeInto()</code>, <code>Close()</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Order</code></td>
+              <td>Aggregate Root</td>
+              <td><code>Id</code>, <code>TableSessionId</code>, <code>OrderNumber</code>, <code>CustomerLabel</code> (tên gợi nhớ tùy chọn), <code>Status</code>, <code>Items</code>, <code>TotalAmount</code>, <code>CancelReason</code>, <code>RowVersion</code>. Hành vi: <code>UpdateItems()</code>, <code>StartPreparing()</code>, <code>MarkServed()</code>, <code>MarkPaid()</code>, <code>Cancel()</code>.</td>
+            </tr>
+            <tr>
+              <td><code>OrderItem</code> &amp; <code>OrderItemModifier</code></td>
+              <td>Entity (thuộc <code>Order</code>)</td>
+              <td>Lưu <strong>snapshot</strong> tại thời điểm đặt: <code>MenuItemId</code>, <code>ItemNameSnapshot</code>, <code>BasePriceSnapshot</code>, <code>Quantity</code>, <code>SugarLevelSnapshot</code>, <code>IceLevelSnapshot</code>, <code>Note</code>, và danh sách modifier snapshot (<code>ModifierType</code>: Size/Topping, <code>NameSnapshot</code>, <code>PriceDeltaSnapshot</code>, <code>Quantity</code>).</td>
+            </tr>
+            <tr>
+              <td><code>MenuItem</code></td>
+              <td>Aggregate Root</td>
+              <td><code>Id</code>, <code>CategoryId</code>, <code>Name</code>, <code>BasePrice</code>, <code>IsAvailable</code>, <code>IsDeleted</code>, <code>OptionGroups</code> (Size, Topping, Sugar, Ice).</td>
+            </tr>
+            <tr>
+              <td><code>Voucher</code></td>
+              <td>Aggregate Root</td>
+              <td><code>Code</code>, <code>DiscountType</code> (Percent/FixedAmount), <code>Value</code>, <code>MaxDiscountAmount</code>, <code>MinOrderAmount</code>, <code>ValidFromUtc</code>, <code>ValidToUtc</code>, <code>MaxUsageCount</code>, <code>UsedCount</code>.</td>
+            </tr>
+            <tr>
+              <td><code>PaymentTransaction</code></td>
+              <td>Aggregate Root</td>
+              <td><code>Id</code>, <code>TableSessionId</code>, <code>Method</code> (Cash, VietQR, MoMo, ZaloPay, ShopeePayLater), <code>Amount</code>, <code>Status</code>, <code>ExternalTransactionId</code>, <code>QrPayload</code>, <code>PaidAtUtc</code>.</td>
+            </tr>
+            <tr>
+              <td><code>StaffAlert</code></td>
+              <td>Aggregate Root</td>
+              <td><code>Id</code>, <code>TableSessionId</code>, <code>TableId</code>, <code>AlertType</code> (CallStaff, RequestUtensils, RequestCashBill), <code>Status</code> (Open/Acknowledged), <code>CreatedAtUtc</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Money</code></td>
+              <td>Value Object</td>
+              <td><code>Amount</code> (<code>decimal(18,0)</code> VNĐ), phép cộng/nhân không âm, kiểm tra tiền tệ đồng nhất <code>VND</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="quy-tac-bat-bien">Quy tắc bất biến (Domain Invariants)</h2>
+      <ol class="buoc">
+        <li><strong>Một bàn tối đa 1 phiên đang mở:</strong> Tại cùng thời điểm, một <code>DiningTable</code> chỉ có tối đa 1 <code>TableSession</code> ở trạng thái <code>Open</code> (khóa bằng unique filtered index ở DB).</li>
+        <li><strong>Chỉ gọi thêm/sửa khi phiên mở:</strong> Không thể tạo <code>Order</code> mới hoặc sửa <code>Order</code> khi <code>TableSession.Status != Open</code>.</li>
+        <li><strong>Khóa cứng khi đang pha:</strong> <code>Order.UpdateItems()</code> và <code>Order.Cancel()</code> chỉ hợp lệ khi <code>Order.Status == Pending</code>; mọi trạng thái từ <code>Preparing</code> trở đi đều ném lỗi miền <code>order.locked_in_preparation</code>.</li>
+        <li><strong>Tính giá cộng dồn bất biến:</strong> Thành tiền dòng món luôn bằng <code>(BasePriceSnapshot + SizeDelta + Sum(ToppingDelta * ToppingQty)) * ItemQuantity</code>; phụ phí không âm; mỗi món chỉ có tối đa 1 lựa chọn Size và số Topping không vượt quá giới hạn cấu hình của nhóm.</li>
+        <li><strong>Tối đa 1 mã giảm giá trên 1 phiên bàn:</strong> Áp mã mới sẽ ghi đè hoặc yêu cầu gỡ mã cũ; tổng tiền phải trả cuối cùng của phiên không bao giờ âm (<code>FinalAmount &gt;= 0</code>).</li>
+        <li><strong>Đóng phiên chỉ khi thanh toán đủ:</strong> <code>TableSession.Close()</code> chỉ cho phép khi tổng tiền các giao dịch <code>PaymentTransaction</code> ở trạng thái <code>Succeeded</code> bằng đúng tổng tiền sau giảm giá của các đơn chưa hủy (hoặc toàn bộ đơn đã bị hủy và tổng nợ bằng 0).</li>
+      </ol>
+
+      <h2 id="so-do-trang-thai">Sơ đồ chuyển trạng thái (State Machine)</h2>
+
+      <h3>1. Trạng thái Đơn hàng (<code>OrderStatus</code>)</h3>
+      <div class="so-do-boc">
+        <svg viewBox="0 0 820 210" width="820" height="210" role="img" aria-label="Sơ đồ trạng thái đơn hàng OrderStatus">
+          <defs>
+            <marker id="mui-ten" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+            </marker>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-width="1.8" font-family="sans-serif" font-size="13">
+            <!-- Nodes -->
+            <rect x="20" y="30" width="145" height="54" rx="10" fill="var(--warn-bg)" stroke="var(--warn)"/>
+            <text x="92" y="54" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700">Pending</text>
+            <text x="92" y="72" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Được sửa / hủy</text>
+
+            <rect x="245" y="30" width="155" height="54" rx="10" fill="var(--info-bg)" stroke="var(--info)"/>
+            <text x="322" y="54" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700">Preparing</text>
+            <text x="322" y="72" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Khóa sửa &amp; hủy</text>
+
+            <rect x="480" y="30" width="145" height="54" rx="10" fill="var(--accent-bg)" stroke="var(--accent)"/>
+            <text x="552" y="54" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700">Served</text>
+            <text x="552" y="72" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Chờ thanh toán gộp</text>
+
+            <rect x="685" y="30" width="115" height="54" rx="10" fill="var(--new-bg)" stroke="var(--new)"/>
+            <text x="742" y="54" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700">Paid</text>
+            <text x="742" y="72" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Hoàn tất</text>
+
+            <rect x="20" y="138" width="145" height="50" rx="10" fill="var(--danger-bg)" stroke="var(--danger)"/>
+            <text x="92" y="167" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700">Cancelled</text>
+
+            <!-- Arrows -->
+            <line x1="165" y1="57" x2="242" y2="57" marker-end="url(#mui-ten)"/>
+            <text x="203" y="47" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Pha chế nhận</text>
+
+            <line x1="400" y1="57" x2="477" y2="57" marker-end="url(#mui-ten)"/>
+            <text x="438" y="47" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Pha xong</text>
+
+            <line x1="625" y1="57" x2="682" y2="57" marker-end="url(#mui-ten)"/>
+            <text x="653" y="47" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Thanh toán</text>
+
+            <line x1="92" y1="84" x2="92" y2="135" marker-end="url(#mui-ten)"/>
+            <text x="148" y="114" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Khách / Quầy hủy</text>
+
+            <path d="M 322 84 L 322 115 L 742 115 L 742 87" stroke-dasharray="5,4" marker-end="url(#mui-ten)"/>
+            <text x="532" y="132" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Thanh toán sớm khi đang pha</text>
+          </g>
+        </svg>
+      </div>
+
+      <h3>2. Trạng thái Phiên bàn (<code>TableSessionStatus</code>) &amp; Giao dịch thanh toán</h3>
+      <div class="so-do-boc">
+        <svg viewBox="0 0 820 170" width="820" height="170" role="img" aria-label="Sơ đồ trạng thái phiên bàn TableSessionStatus">
+          <defs>
+            <marker id="mui-ten-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+            </marker>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-width="1.8" font-family="sans-serif" font-size="13">
+            <rect x="30" y="45" width="160" height="58" rx="10" fill="var(--new-bg)" stroke="var(--new)"/>
+            <text x="110" y="70" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700">Open</text>
+            <text x="110" y="88" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">QR hợp lệ · Gọi món</text>
+
+            <rect x="330" y="20" width="210" height="52" rx="10" fill="var(--surface-alt)" stroke="var(--border)"/>
+            <text x="435" y="43" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700">Closed</text>
+            <text x="435" y="61" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Hết hạn token · Đã thanh toán</text>
+
+            <rect x="330" y="100" width="210" height="52" rx="10" fill="var(--info-bg)" stroke="var(--info)"/>
+            <text x="435" y="123" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700">Merged</text>
+            <text x="435" y="141" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Đơn chuyển sang phiên đích</text>
+
+            <rect x="615" y="45" width="175" height="58" rx="10" fill="var(--accent-bg)" stroke="var(--accent)"/>
+            <text x="702" y="70" text-anchor="middle" fill="var(--text)" stroke="none" font-weight="700">PaymentTransaction</text>
+            <text x="702" y="88" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Pending → Succeeded / Failed</text>
+
+            <line x1="190" y1="62" x2="327" y2="46" marker-end="url(#mui-ten-2)"/>
+            <text x="258" y="43" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Đủ tiền / Hủy hết</text>
+
+            <line x1="190" y1="86" x2="327" y2="122" marker-end="url(#mui-ten-2)"/>
+            <text x="258" y="122" text-anchor="middle" fill="var(--text-muted)" stroke="none" font-size="11">Gộp bàn</text>
+
+            <line x1="540" y1="46" x2="612" y2="66" stroke-dasharray="4,4" marker-end="url(#mui-ten-2)"/>
+          </g>
+        </svg>
+      </div>
+
+      <h2 id="domain-events">Domain Events chính</h2>
+      <ul>
+        <li><code>OrderPlacedDomainEvent</code> → Đẩy thẻ đơn mới tới màn hình Pha chế và Thu ngân qua SignalR.</li>
+        <li><code>OrderStatusChangedDomainEvent</code> → Đẩy cập nhật trạng thái tới điện thoại khách (ẩn nút sửa/hủy khi sang <code>Preparing</code>) và ghi Audit Log.</li>
+        <li><code>StaffAlertCreatedDomainEvent</code> → Đẩy thông báo chuông kèm số bàn tới quầy Thu ngân/Phục vụ.</li>
+        <li><code>TableSessionClosedDomainEvent</code> → Phát tín hiệu đóng phiên tới các thiết bị đang mở link phiên bàn cũ, đồng bộ sơ đồ bàn trống.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

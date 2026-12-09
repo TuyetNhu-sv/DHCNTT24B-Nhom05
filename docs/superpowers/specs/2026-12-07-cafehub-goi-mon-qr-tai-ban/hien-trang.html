@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Hiện trạng · CafeHub</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Spec · CafeHub</div>
+        <h1>Hiện trạng hệ thống</h1>
+        <p class="dau-trang__phu">Kiểm chứng chính xác những gì đang có trong repository trước khi thiết kế và lập trình.</p>
+      </header>
+
+      <div class="the">
+        <h3>Kết luận hiện trạng</h3>
+        <p>Repository <code>C:\Users\BD\orca\projects\CFHub</code> hiện là dự án <strong>khởi tạo mới hoàn toàn (greenfield)</strong>. Tại thời điểm lập spec (07/12/2026), repo mới chỉ có thư mục <code>.git</code> và tài liệu chuẩn kỹ thuật <code>AGENTS.md</code>; chưa có mã nguồn backend (.NET 10), frontend (React), migration hay dữ liệu vận hành cũ.</p>
+      </div>
+
+      <h2 id="bang-chung-repo">Bằng chứng kiểm chứng trong repository</h2>
+      <div class="bang-boc">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng mục</th>
+              <th>Trạng thái xác minh</th>
+              <th>Bằng chứng trong repo</th>
+              <th>Ghi chú áp dụng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cấu trúc thư mục gốc</td>
+              <td>Chỉ có <code>.git</code> và <code>AGENTS.md</code></td>
+              <td>Thư mục gốc <code>CFHub</code> (kiểm tra ngày 07/12/2026)</td>
+              <td>Không có legacy code, không có hợp đồng API đang chạy bị ảnh hưởng.</td>
+            </tr>
+            <tr>
+              <td>Chuẩn Backend (.NET 10)</td>
+              <td>Đã quy định đầy đủ</td>
+              <td><code>AGENTS.md:193-405</code></td>
+              <td>Bắt buộc Clean Architecture (<code>Domain</code>, <code>Application</code>, <code>Infrastructure</code>, <code>WebApi</code>), CQRS + MediatR, FluentValidation, EF Core 10, RFC 9457 ProblemDetails.</td>
+            </tr>
+            <tr>
+              <td>Chuẩn Frontend (React)</td>
+              <td>Đã quy định đầy đủ</td>
+              <td><code>AGENTS.md:408-525</code></td>
+              <td>Bắt buộc React + TypeScript strict + Vite + Tailwind CSS + axios + TanStack Query + React Hook Form + Zod.</td>
+            </tr>
+            <tr>
+              <td>Chuẩn Spec &amp; ADR</td>
+              <td>Đã quy định đầy đủ</td>
+              <td><code>AGENTS.md:47-190</code></td>
+              <td>Bộ HTML nhiều trang, mở thẳng qua <code>file://</code>, không framework ngoài.</td>
+            </tr>
+            <tr>
+              <td>Dịch vụ / DB đang chạy</td>
+              <td>Chưa có</td>
+              <td>Chưa có <code>src/</code>, <code>tests/</code>, hay file giải pháp <code>.sln</code></td>
+              <td>Toàn bộ schema DB được khởi tạo sạch từ migration đầu tiên.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="rang-buoc-tu-agents">Ràng buộc kỹ thuật bắt buộc kế thừa từ AGENTS.md</h2>
+      <ul>
+        <li><strong>Ngôn ngữ:</strong> Tài liệu/trao đổi dùng Tiếng Việt; toàn bộ tên class, method, biến, comment, XML doc và commit dùng Tiếng Anh (<code>AGENTS.md:17-25</code>).</li>
+        <li><strong>Kiến trúc Backend:</strong> <code>Domain</code> không phụ thuộc thư viện ngoài (không EF, MediatR, JSON attribute); <code>WebApi</code> mỏng, chỉ gửi request qua <code>ISender</code>; mọi command/query có validator riêng (<code>AGENTS.md:224-312</code>).</li>
+        <li><strong>Hiệu năng &amp; Đồng thời:</strong> Query dùng <code>AsNoTracking()</code> và projection sang DTO; thực thể sửa song song có concurrency token (<code>RowVersion</code>); thời gian lưu UTC qua <code>TimeProvider</code>/<code>IClock</code> (<code>AGENTS.md:341-347</code>).</li>
+        <li><strong>Bảo mật:</strong> Mặc định <code>[Authorize]</code> cho endpoint nội bộ; endpoint công khai cho khách tại bàn phải khai báo rõ và kiểm soát bằng token phiên bàn hợp lệ (<code>AGENTS.md:356-369</code>).</li>
+        <li><strong>Frontend:</strong> Không dùng <code>any</code>, không gọi axios trực tiếp trong component, quản lý server state qua TanStack Query với đủ trạng thái loading/error/empty (<code>AGENTS.md:441-479</code>).</li>
+      </ul>
+
+      <h2 id="gia-dinh-moi-truong">Giả định về môi trường triển khai</h2>
+      <div class="hop-ghi">
+        <strong>Các giả định hiện tại (chưa có hạ tầng thật trong repo để kiểm chứng):</strong>
+        <ul>
+          <li>Quán vận hành <strong>1 điểm bán duy nhất</strong> (single-tenant), dùng mạng Wi-Fi nội bộ hoặc internet thông thường cho thiết bị quầy (tablet/PC) và điện thoại khách.</li>
+          <li>Cơ sở dữ liệu đề xuất mặc định là <strong>PostgreSQL</strong> (hoặc SQL Server nếu hạ tầng quán có sẵn Windows Server — xem mục Câu hỏi <code>Q-01</code>).</li>
+          <li>Môi trường chạy có thể cấu hình HTTPS để phục vụ camera quét QR trên trình duyệt di động và kết nối SignalR ổn định.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

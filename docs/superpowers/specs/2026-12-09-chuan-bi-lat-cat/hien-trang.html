@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Hiện trạng & chạy hệ thống · CafeHub chuẩn bị lát cắt</title>
+<link rel="stylesheet" href="_chung/style.css">
+</head>
+<body>
+<div class="khung">
+  <aside class="ben" data-khung-ben>
+    <a class="ben__ten" href="index.html">← Mục lục</a>
+  </aside>
+  <main class="noi-dung" data-khung-noi-dung>
+    <div class="trong">
+      <header class="dau-trang">
+        <div class="dau-trang__nhan">Chuẩn bị triển khai · CafeHub</div>
+        <h1>Hiện trạng & cách chạy hệ thống</h1>
+        <p class="dau-trang__phu">Trạng thái đã xác minh trong code/DB local và hướng dẫn chạy “dễ hiểu nhất” cho người mới.</p>
+      </header>
+
+      <h2 id="hien-trang">Hiện trạng đã xác minh</h2>
+      <div class="bang-boc">
+        <table>
+          <thead><tr><th>Hạng mục</th><th>Trạng thái</th><th>Bằng chứng</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>US-01 backend</td>
+              <td>Có: enter/current/menu, token hash, timeout 45 phút</td>
+              <td><code>src/CafeHub.WebApi/Controllers/Public/PublicTablesController.cs</code>, <code>PublicTableSessionsController.cs</code>, <code>PublicMenuController.cs</code>, <code>src/CafeHub.Infrastructure/Persistence/TableSessionStore.cs</code></td>
+            </tr>
+            <tr>
+              <td>DB/migration</td>
+              <td><code>InitialCreate</code> đã tạo; DB local <code>cafehub_us01</code> đã apply</td>
+              <td><code>src/CafeHub.Infrastructure/Persistence/Migrations/20261207192750_InitialCreate.cs</code>; apply local bằng <code>dotnet-ef database update</code> (09/12/2026)</td>
+            </tr>
+            <tr>
+              <td>Seed bàn</td>
+              <td>10 bàn <code>B01..B10</code> (không có <code>BT05</code>)</td>
+              <td><code>src/CafeHub.Infrastructure/Persistence/Seed/TableSeedData.cs</code></td>
+            </tr>
+            <tr>
+              <td>Frontend US-01</td>
+              <td>Route <code>/t/:tableCode</code>, menu mobile, xử lý lỗi/phiên đóng</td>
+              <td><code>frontend/src/app/router.ts</code>, <code>frontend/src/features/table-session/pages/GuestMenuPage.tsx</code>, <code>frontend/src/features/table-session/lib/session-storage.ts</code></td>
+            </tr>
+            <tr>
+              <td>Cấu hình dev</td>
+              <td>appsettings mặc định DB <code>cafehub</code>; <code>Sessions:TokenSecret</code> trống</td>
+              <td><code>src/CafeHub.WebApi/appsettings.Development.json</code></td>
+            </tr>
+            <tr>
+              <td>US-02..US-09</td>
+              <td>Chưa triển khai</td>
+              <td>Chỉ có public table-session/menu; không có order/staff/kitchen/payment endpoint</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="the the--moi">
+        <h3>Trả lời nhanh: có chạy full dự án được không?</h3>
+        <p>Chạy được <strong>toàn bộ hệ thống hiện có</strong> (US-01). Chưa chạy được “full tính năng CafeHub” vì 8 lát US còn lại chưa làm. Không cần đợi làm xong mới chạy — hãy chạy bản US-01 làm baseline rồi cắt lát tiếp theo.</p>
+      </div>
+
+      <h2 id="chay-nhanh">Cách chạy nhanh (người mới)</h2>
+      <ol class="buoc">
+        <li><strong>Mở Terminal 1 (Backend/API)</strong> và chạy:
+<pre><code>cd C:\Users\BD\orca\projects\CFHub
+$env:ConnectionStrings__Postgres="Host=localhost;Port=5432;Database=cafehub_us01;Username=postgres;Password=1234"
+$env:Sessions__TokenSecret="dev-only-cafehub-session-secret-change-outside-local"
+$env:ASPNETCORE_ENVIRONMENT="Development"
+dotnet run --project src/CafeHub.WebApi --no-launch-profile --urls http://127.0.0.1:5164</code></pre>
+          Đợi thấy <code>Now listening on: http://127.0.0.1:5164</code>. Giữ nguyên cửa sổ.</li>
+        <li><strong>Mở Terminal 2 (Frontend)</strong> và chạy:
+<pre><code>cd C:\Users\BD\orca\projects\CFHub\frontend
+$env:VITE_API_BASE_URL="http://127.0.0.1:5164"
+pnpm dev --host localhost --port 5173</code></pre>
+          Đợi thấy <code>http://localhost:5173/</code>. Giữ nguyên cửa sổ.</li>
+        <li><strong>Mở trình duyệt</strong>: <code>http://localhost:5173/t/B05</code> (hoặc <code>/t/B01</code>).</li>
+      </ol>
+
+      <div class="hop-ghi">
+        <strong>Lưu ý CORS/host:</strong> CORS dev đang cho phép <code>http://localhost:5173</code> (<code>src/CafeHub.WebApi/appsettings.Development.json</code>). Vì vậy nên mở frontend bằng <code>localhost:5173</code>, không phải <code>127.0.0.1:5173</code>.
+      </div>
+
+      <h2 id="loi-thuong-gap">Lỗi thường gặp</h2>
+      <div class="bang-boc">
+        <table>
+          <thead><tr><th>Triệu chứng</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Nhập <code>BT05</code> báo “Không tìm thấy bàn”</td>
+              <td>Mã bàn sai. Seed dùng <code>B01..B10</code>.</td>
+              <td>Dùng <code>/t/B05</code>.</td>
+            </tr>
+            <tr>
+              <td>“Mất kết nối / Không kết nối được máy chủ”</td>
+              <td>API chưa chạy, sai port, hoặc frontend gọi sai API.</td>
+              <td>Kiểm tra Terminal 1 còn chạy, API là <code>127.0.0.1:5164</code>, frontend có <code>VITE_API_BASE_URL</code> đúng.</td>
+            </tr>
+            <tr>
+              <td>API chạy nhưng lỗi DB/auth DB</td>
+              <td>Connection string trỏ sai DB/user/password.</td>
+              <td>Set lại <code>ConnectionStrings__Postgres</code> đúng DB local đã migrate (<code>cafehub_us01</code>).</td>
+            </tr>
+            <tr>
+              <td>Chạy API mà thiếu bảng/dữ liệu</td>
+              <td>DB chưa apply migration.</td>
+              <td>Chạy <code>dotnet tool run dotnet-ef database update -p src/CafeHub.Infrastructure -s src/CafeHub.Infrastructure</code> với connection string trỏ đúng DB local.</td>
+            </tr>
+            <tr>
+              <td>Frontend mở bằng <code>127.0.0.1:5173</code> bị lỗi gọi API</td>
+              <td>Không khớp CORS allowlist dev.</td>
+              <td>Mở bằng <code>http://localhost:5173</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="smoke-nhanh">Smoke nhanh sau khi chạy</h2>
+      <ul>
+        <li><code>GET http://127.0.0.1:5164/health/live</code> trả 200.</li>
+        <li><code>POST http://127.0.0.1:5164/api/v1/public/tables/B01/enter</code> trả 200.</li>
+        <li>Mở 2 tab <code>/t/B01</code>: cùng bàn, cùng phiên (contract US-01).</li>
+        <li>Mở <code>/t/ZZZ</code>: màn “Không tìm thấy bàn”.</li>
+      </ul>
+    </div>
+  </main>
+</div>
+<script src="muc-luc.js"></script>
+<script src="_chung/khung.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CafeHub">
+  <rect width="64" height="64" rx="14" fill="#644727"/>
+  <path d="M18 24h22v12a11 11 0 0 1-11 11h0A11 11 0 0 1 18 36V24Z" fill="#f7f4ed"/>
+  <path d="M40 27h4a6 6 0 0 1 0 12h-4v-4h4a2 2 0 0 0 0-4h-4v-4Z" fill="#f7f4ed"/>
+  <path d="M24 14c0 3-3 3-3 6M32 14c0 3-3 3-3 6M40 14c0 3-3 3-3 6" stroke="#d9c9ab" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+</svg>
