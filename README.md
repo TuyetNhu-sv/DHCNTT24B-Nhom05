@@ -2,7 +2,7 @@
 
 Hệ thống gọi món bằng QR tại bàn cho quán cà phê. Repo đang ở giai đoạn MVP lát dọc **US-01** (quét QR mở/tham gia phiên bàn, xem menu).
 
-Tài liệu phân tích/thiết kế/lộ trình: `docs/superpowers/specs/2026-12-07-cafehub-goi-mon-qr-tai-ban/` (mở `index.html` bằng trình duyệt, không cần build).
+Tài liệu phân tích/thiết kế/lộ trình (1 file duy nhất): `docs/superpowers/specs/cafehub-specs.html` (mở trực tiếp bằng trình duyệt, không cần build).
 
 ## Đã có (US-01)
 
